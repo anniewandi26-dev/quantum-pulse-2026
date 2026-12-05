@@ -34,8 +34,52 @@
         linear-gradient(rgba(0, 240, 255, 0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
-      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      padding-bottom: calc(108px + env(safe-area-inset-bottom));
     }
+
+    .column-panel { display: none; }
+    .column-panel.active { display: block; }
+
+    .column-banner {
+      margin: 12px 16px 0;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(168, 85, 247, 0.1));
+    }
+    .column-banner .kicker {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
+      color: var(--neon-cyan); margin-bottom: 4px;
+      font-family: "Avenir Next", "Segoe UI", "PingFang SC", sans-serif;
+    }
+    .column-banner h2 {
+      font-size: 20px; line-height: 1.3; margin-bottom: 6px;
+      font-family: "Avenir Next", "Segoe UI", "PingFang SC", sans-serif;
+    }
+    .column-banner p { font-size: 13px; color: var(--text-secondary); }
+
+    .forum-thread {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .forum-thread .who {
+      display: flex; justify-content: space-between; gap: 8px; align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .forum-thread .who strong { color: var(--neon-cyan); font-size: 14px; }
+    .forum-thread .who span { font-size: 11px; color: var(--text-secondary); }
+    .forum-thread .post {
+      font-size: 13.5px; color: #dbe4f0; margin-bottom: 10px;
+    }
+    .forum-thread .reply {
+      border-left: 2px solid rgba(0, 240, 255, 0.35);
+      padding-left: 10px; margin: 8px 0;
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+    .forum-thread .reply b { color: #e2e8f0; }
 
     h1, h2, h3, .brand-logo, .sec-title, .kpi-val, .theme-name, .nav-btn, .vote-btn, .read-btn, .chip, button, select, input {
       font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -378,18 +422,44 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px;
-      background: rgba(5, 8, 17, 0.95); backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; justify-content: space-around;
-      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      background: rgba(5, 8, 17, 0.97); backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(0, 240, 255, 0.22);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 10px 8px calc(12px + env(safe-area-inset-bottom));
       z-index: 99;
     }
 
     .nav-btn {
-      color: var(--text-secondary); text-decoration: none; font-size: 10px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 52px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 64px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 8px 4px;
+      line-height: 1.15;
+      text-align: center;
     }
-    .nav-btn.active, .nav-btn:hover { color: var(--neon-cyan); }
+    .nav-btn .ico {
+      font-size: 18px;
+      line-height: 1;
+      display: block;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      color: #041018;
+      background: linear-gradient(180deg, #67f6ff 0%, #00d4e4 100%);
+      border-color: rgba(0, 240, 255, 0.8);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
+    }
 
     .reader {
       position: fixed; inset: 0; z-index: 200;
@@ -415,9 +485,22 @@
     }
     .reader-top strong { font-size: 13px; color: var(--neon-cyan); }
     .reader-close {
-      border: 0; background: rgba(255, 255, 255, 0.08); color: #fff;
-      width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer;
+      border: 0; background: rgba(255, 255, 255, 0.12); color: #fff;
+      width: 44px; height: 44px; border-radius: 50%; font-size: 24px; cursor: pointer;
+      flex: none;
     }
+
+    .read-btn {
+      min-height: 44px;
+      padding: 12px 16px !important;
+      font-size: 13px !important;
+    }
+
+    .vote-btn {
+      min-height: 48px;
+      font-size: 13px !important;
+    }
+
     .reader-scroll { overflow: auto; -webkit-overflow-scrolling: touch; padding-bottom: 28px; }
     .reader-cover img { height: 200px; }
     .reader-pad { padding: 16px; }
@@ -510,6 +593,12 @@
     </header>
     <p id="langStatus" class="lang-status" role="status"></p>
 
+    <div class="column-panel active" id="col-market" data-column="market">
+    <div class="column-banner" style="margin-top:12px;">
+      <div class="kicker">COLUMN · MARKET</div>
+      <h2>行情专栏</h2>
+      <p>实时价格、暴跌复盘、时间线与四大导火索。从这里开始建立盘面框架。</p>
+    </div>
     <section class="hero" id="market">
       <div class="hero-media" aria-hidden="true"></div>
       <div class="hero-content">
@@ -518,7 +607,7 @@
         <p class="sub" data-i18n="heroSub">从 Google Quantum AI 的算力门槛下修，到 CZ 与孙宇晨的公开交锋，再到 Telegram 超级应用抢流量——本专题把公开言论、市场数据与可能路径拆开给你看。</p>
         <div class="hero-actions">
           <button type="button" class="read-btn" data-open="editorial">进入主编导读</button>
-          <a class="read-btn ghost" href="#experts">先看专家原话</a>
+          <button type="button" class="read-btn ghost" data-column-jump="experts">先看专家原话</button>
         </div>
         <div class="live-strip">
           <span class="live-dot"></span>
@@ -700,6 +789,14 @@
       </article>
     </section>
 
+    </div>
+
+    <div class="column-panel" id="col-experts" data-column="experts">
+    <div class="column-banner">
+      <div class="kicker">COLUMN · EXPERTS</div>
+      <h2>专家专栏</h2>
+      <p>原声精读、圆桌论坛、CZ vs 孙宇晨对决——点卡片进入完整长文。</p>
+    </div>
     <section class="section" id="experts">
       <div class="sec-header">
         <div class="sec-bar"></div>
@@ -798,10 +895,54 @@
       </div>
     </section>
 
+    <section class="section" id="forum">
+      <div class="sec-header">
+        <div class="sec-bar"></div>
+        <h2 class="sec-title">专家圆桌论坛：Q-Day 之前会发生什么</h2>
+      </div>
+      <p class="sec-lead">把多方观点放进同一张“论坛帖”，方便对照分歧，而不是只看金句。</p>
+
+      <article class="forum-thread">
+        <div class="who"><strong>主持人 · Quantum Pulse</strong><span>议题 01</span></div>
+        <p class="post">如果 Google 的资源评估继续下修，比特币会先崩在“叙事”，还是先崩在“治理无法迁移休眠币”？请各位用可执行时间表回答，不要空喊信念。</p>
+        <div class="reply"><b>CZ 阵营整理：</b>算法路径存在，真正瓶颈是协调。未来 12–24 个月应看到更多钱包与节点软件的抗量子实验；若社区陷入算法之争，可能先出现软分叉讨论，而不是立刻被量子机“一锅端”。</div>
+        <div class="reply"><b>孙宇晨阵营整理：</b>市场可能高估“明天就被破解”，但低估休眠供给。个人判断仍可能有约三年窗口；窗口期内，能快速升级的链会拿走叙事红利，BTC 若慢，折价会持续。</div>
+        <div class="reply"><b>Hayes 阵营整理：</b>对个人，先做地址卫生与签名升级。网络级治理可以吵，但你自己的币先别停在最容易被点名的旧地址上。</div>
+        <div class="card-actions">
+          <button type="button" class="read-btn" data-open="forumRoundtable">阅读完整论坛纪要</button>
+        </div>
+      </article>
+
+      <article class="forum-thread">
+        <div class="who"><strong>议题 02 · 机构会站在哪一边</strong><span>资金面</span></div>
+        <p class="post">ETF 资金到底怕量子，还是只是顺势砍风险预算？若怕的是后者，反弹时回流会很快；若是前者，安全折价可能变成中期结构。</p>
+        <div class="reply"><b>观察框架：</b>同时盯三件事——现货 ETF 连续净流入天数、永续资金费率是否从极端负值回归、主流钱包是否发布新地址类型。三件事同向改善，才更像“恐慌退潮”；只涨价格不改结构，更像空头回补。</div>
+        <div class="card-actions">
+          <button type="button" class="read-btn" data-open="forumCapital">阅读资金辩论全文</button>
+        </div>
+      </article>
+
+      <article class="forum-thread">
+        <div class="who"><strong>议题 03 · 普通人怎么站队</strong><span>实操</span></div>
+        <p class="post">要不要清仓 BTC？要不要去买抗量子山寨？要不要只买安全股？论坛结论往往不是“选边站”，而是“分仓位层次”。</p>
+        <div class="reply"><b>共识度较高的部分：</b>拒绝高倍杠杆；核心仓不要赌单一叙事反转；卫星仓才拿去跟踪主题弹性；安全产业更像慢变量，加密主题更像快变量。</div>
+        <div class="card-actions">
+          <button type="button" class="read-btn" data-open="forumRetail">阅读普通人行动手册</button>
+        </div>
+      </article>
+    </section>
+    </div>
+
+    <div class="column-panel" id="col-themes" data-column="themes">
+    <div class="column-banner">
+      <div class="kicker">COLUMN · THEMES</div>
+      <h2>主题专栏</h2>
+      <p>Telegram 流量、抗量子安全、概念公链、合规通道——四个独立主题入口。</p>
+    </div>
     <section class="section" id="themes">
       <div class="sec-header">
         <div class="sec-bar"></div>
-        <h2 class="sec-title" data-i18n="secThemeTitle">三、破局方向：四大核心投资主题</h2>
+        <h2 class="sec-title" data-i18n="secThemeTitle">破局方向：四大核心投资主题</h2>
       </div>
       <p class="sec-lead">每个主题都配了场景图和可点开的长文，方便你对照逻辑，而不是只记几个代码。</p>
 
@@ -883,6 +1024,76 @@
         </div>
       </article>
     </section>
+    </div>
+
+    <div class="column-panel" id="col-trends" data-column="trends">
+    <div class="column-banner">
+      <div class="kicker">COLUMN · FUTURE</div>
+      <h2>未来趋势专栏</h2>
+      <p>2026–2029 情景推演、可能路径与读者问答。看完再决定仓位层次。</p>
+    </div>
+    <section class="section" id="trends">
+      <div class="sec-header">
+        <div class="sec-bar"></div>
+        <h2 class="sec-title">未来三年：三条主路径</h2>
+      </div>
+      <p class="sec-lead">不是预测点数，而是把“可能世界”写清楚，方便你对照自己的风险预算。</p>
+
+      <article class="story-card">
+        <div class="story-cover">
+          <img src="assets/img-timeline.jpg" alt="未来路径" />
+          <span class="badge">趋势长文 · 约10分钟</span>
+        </div>
+        <div class="story-body">
+          <div class="eyebrow">SCENARIO A · 有序迁移</div>
+          <h3>路径一：钱包先动，协议后动，折价慢慢收窄</h3>
+          <p>主流钱包先上新地址类型与迁移工具，交易所热钱包分批升级，BTC 核心开发就算法选择拉锯，但市场看到“逃生门”后波动率下降。安全股稳步受益，抗量子山寨热度退潮成主题轮动。</p>
+          <div class="story-actions">
+            <button type="button" class="read-btn" data-open="trendOrderly">完整阅读路径一</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="story-card">
+        <div class="story-cover">
+          <img src="assets/img-liquidation.jpg" alt="混乱迁移" />
+          <span class="badge">趋势长文 · 约9分钟</span>
+        </div>
+        <div class="story-body">
+          <div class="eyebrow">SCENARIO B · 治理僵局</div>
+          <h3>路径二：算法之争拖成治理危机，折价结构化</h3>
+          <p>社区无法就后量子方案快速达成共识，休眠币问题反复引爆舆论；ETF 把“安全不确定性”写进风控模型。价格不一定归零，但估值中枢下移，资金阶段性流向可升级公链与超级应用入口。</p>
+          <div class="story-actions">
+            <button type="button" class="read-btn" data-open="trendGridlock">完整阅读路径二</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="story-card">
+        <div class="story-cover">
+          <img src="assets/img-cybersecurity.jpg" alt="政策加速" />
+          <span class="badge">趋势长文 · 约8分钟</span>
+        </div>
+        <div class="story-body">
+          <div class="eyebrow">SCENARIO C · 政策倒逼</div>
+          <h3>路径三：传统金融先完成 PQC，加密被迫跟跑</h3>
+          <p>银行、云与浏览器默认算法切换，形成外部标准压力。加密行业不得不跟跑，否则机构资金无法合规持有。这时赢家更像“能证明自己可升级”的基础设施，而不是口号最响的叙事币。</p>
+          <div class="story-actions">
+            <button type="button" class="read-btn" data-open="trendPolicy">完整阅读路径三</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="media-card">
+        <img src="assets/img-quantum-lab.jpg" alt="总展望" />
+        <div class="body">
+          <div class="eyebrow">OUTLOOK 2026–2029</div>
+          <h3>总编辑展望：波动会留下，但问题从“会不会死”变成“谁先升级”</h3>
+          <p>未来真正改变定价的，不是某一天量子机突然上线，而是迁移工具、治理速度与机构风控模型是否同步。把仓位拆成核心/卫星/主题观察三层，比猜年度最高点更重要。</p>
+          <button type="button" class="read-btn" data-open="trendMaster">阅读总展望长文</button>
+        </div>
+      </article>
+    </section>
 
     <section class="section" id="faq">
       <div class="sec-header">
@@ -906,11 +1117,18 @@
         <div class="faq-a">不是。本专题整理公开资讯、名人表态与主题框架，用于理解争论结构。任何买卖决策都需你自行承担风险，并交叉核验一手来源。</div>
       </div>
     </section>
+    </div>
 
+    <div class="column-panel" id="col-risk" data-column="risk">
+    <div class="column-banner">
+      <div class="kicker">COLUMN · RISK</div>
+      <h2>风控专栏</h2>
+      <p>仓位计算器、DCA 拆分与防爆仓原则。先活着，再谈看对不对。</p>
+    </div>
     <section class="section" id="risk">
       <div class="sec-header">
         <div class="sec-bar"></div>
-        <h2 class="sec-title" data-i18n="secCalcTitle">四、抄底评估与防爆仓计算器</h2>
+        <h2 class="sec-title" data-i18n="secCalcTitle">抄底评估与防爆仓计算器</h2>
       </div>
       <div class="calc-box">
         <p class="calc-intro" data-i18n="calcIntro">$42,000 为第一防线（若失守或下探 $37,000）。严禁全仓梭哈与高倍杠杆，建议仅用总流动资产的 1%–5% 分 4 批定投（DCA）。计算器按区间中位 3% 估算。</p>
@@ -935,13 +1153,14 @@
     </section>
 
     <p class="disclaimer">风险提示：加密资产及科技股受宏观政策、技术演进影响极大，波动剧烈。本页整合市场公开资讯与观点对比，仅供投研参考，不构成任何投资建议。实时价格来自公开行情接口，可能延迟。专家引语为公开信息编译，措辞或有简化。</p>
+    </div>
 
-    <nav class="bottom-nav">
-      <a class="nav-btn active" href="#market"><span>行情</span></a>
-      <a class="nav-btn" href="#brief"><span>长文</span></a>
-      <a class="nav-btn" href="#experts"><span>专家</span></a>
-      <a class="nav-btn" href="#themes"><span>主题</span></a>
-      <a class="nav-btn" href="#risk"><span>风控</span></a>
+    <nav class="bottom-nav" aria-label="专栏导航">
+      <button type="button" class="nav-btn active" data-column-target="market"><span class="ico">◆</span><span>行情</span></button>
+      <button type="button" class="nav-btn" data-column-target="experts"><span class="ico">◈</span><span>专家</span></button>
+      <button type="button" class="nav-btn" data-column-target="themes"><span class="ico">▣</span><span>主题</span></button>
+      <button type="button" class="nav-btn" data-column-target="trends"><span class="ico">▲</span><span>趋势</span></button>
+      <button type="button" class="nav-btn" data-column-target="risk"><span class="ico">■</span><span>风控</span></button>
     </nav>
   </div>
 
@@ -1063,46 +1282,166 @@
       expertCz: {
         cover: "assets/img-debate.jpg",
         title: "CZ 公开表态精读：升级、分叉与 Satoshi 币",
-        meta: "专家原声 · 赵长鹏",
+        meta: "专家原声 · 赵长鹏 · 完整版",
         html: `
-          <p>CZ 在公开帖文与访谈中的核心句式几乎不变：高层结论是“升级到抗量子算法即可，不必恐慌”；执行层则列了一串麻烦事。</p>
+          <p>CZ 在公开帖文与访谈中的核心句式几乎不变：高层结论是“升级到抗量子算法即可，不必恐慌”；执行层则列了一串麻烦事。把这两层拆开读，才不会被媒体标题带偏。</p>
           <div class="pull-quote">“At a high level, all crypto has to do is upgrade… So, no need to panic.”</div>
-          <p>他指出的执行难题包括：节点与钱包软件升级需要广泛协调；算法选择可能引发争论甚至分叉；停止维护的项目可能无法升级；新代码短期内可能引入漏洞；自托管用户需要把资产迁到新的抗量子钱包。</p>
+          <h3>他承认的五类执行成本</h3>
+          <ul>
+            <li>节点与钱包软件升级需要全球协调，不是发个公告就能完成。</li>
+            <li>算法选择本身可能引发路线之争，甚至分叉。</li>
+            <li>停止维护的项目可能根本升不了级，形成“被清理”的尾部。</li>
+            <li>新代码短期内可能引入漏洞，升级窗口也是攻击窗口。</li>
+            <li>自托管用户最终仍需把资产迁到新的抗量子钱包，教育成本极高。</li>
+          </ul>
           <h3>关于 Satoshi 相关币</h3>
           <p>他提出过更刺痛社区的设想：若相关地址长期不动，是否应在真正被攻击前，通过社区共识讨论锁定或销毁，以避免未来被量子能力盗用后砸盘。这不是已经通过的提案，而是把治理两难摆上台面——保护网络安全，与“不可随意动用他人资产”的信念互相拉扯。</p>
+          <h3>对未来趋势的含义</h3>
+          <p>若市场按 CZ 的框架定价，短线波动来自“协调是否看得见进展”，而不是“量子机今晚是否上线”。观察清单应包括：比特币开发者邮件列表的算法讨论、钱包厂商的新地址类型、大型交易所热钱包迁移节奏。</p>
           <p>读 CZ，不应只听“不用慌”，也要听他承认：慌的来源其实是协调成本。</p>`
       },
       expertSun: {
         cover: "assets/img-quantum-lab.jpg",
         title: "孙宇晨公开表态精读：三年窗口与休眠供给",
-        meta: "专家原声 · Justin Sun",
+        meta: "专家原声 · Justin Sun · 完整版",
         html: `
-          <p>孙宇晨的公开表达经常被媒体掐成两极标题：一边是“对 BTC 更谨慎”，一边是“至少安全三年”。把语境补全后，会发现他在区分不同问题。</p>
+          <p>孙宇晨的公开表达经常被媒体掐成两极标题：一边是“对 BTC 更谨慎”，一边是“至少安全三年”。把语境补全后，会发现他在区分不同问题：时间表、休眠供给、可升级链的相对优势。</p>
           <h3>谨慎的那一面</h3>
           <p>在长访谈里，他谈过 AI 算法与量子计算可能冲击 BTC，并认为行业与部分 ETF 持有人低估风险；尤其无法主动迁移的早期钱包与丢失私钥地址，一旦被攻破，可能形成巨大抛压。他也提过把资产转入新冷钱包的“地堡模式”，以及 TRON 后量子相关测试网进展。</p>
           <h3>降温的那一面</h3>
           <p>在市场因 AI 密码学新闻剧烈波动时，他又强调 AI 不是魔法，认为现有加密体系仍可能有约三年安全窗口，并呼吁研究方负责任披露、开发者尽快给用户可升级方案。他同时声称加密行业升级速度可能快过传统银行。</p>
           <div class="pull-quote">同一个说话者，可以既担心休眠供给，又反对无差别恐慌性抛售。</div>
+          <h3>对未来趋势的含义</h3>
+          <p>若他的“三年窗口”大致成立，真正博弈会发生在窗口中段：谁先拿出可验证的主网/测试网升级，谁就能在机构尽调材料里写进“安全路线图”。BTC 若仍慢，折价可能长期化，但不等于价格归零——更像风险溢价抬升。</p>
           <p>对读者最有用的读法是：把他的话拆成“时间表判断”“治理能力判断”“个人资产迁移建议”三条，分别验证，而不是只追一条标题。</p>`
       },
       expertHayes: {
         cover: "assets/img-liquidation.jpg",
         title: "Arthur Hayes：地址卫生比末日叙事优先",
-        meta: "专家原声 · Arthur Hayes",
+        meta: "专家原声 · Arthur Hayes · 完整版",
         html: `
           <p>Hayes 对量子/AI 加密恐慌的公开回应偏交易员口吻：威胁可以被管理，而且个人层面立刻能做的事，比等待全网硬分叉清晰得多。</p>
           <div class="pull-quote">“All you need is proper address hygiene… Don’t use wallets that Satoshi used.”</div>
-          <p>他的逻辑是：若持有者迁移到更安全的地址与签名实践，个体受攻击面下降；网络级治理争论可以继续，但不构成“今天必须清仓”的充分理由。他也曾把类似恐慌形容为牛市途中的“担忧之墙”。</p>
-          <p>值得注意的是，地址卫生解决不了 Satoshi 等无人迁移币的供给隐患——那是社会共识问题。Hayes 路径优化的是“你自己别成为最容易被打开的那扇门”。</p>`
+          <h3>他真正在反对什么</h3>
+          <p>他反对的是“因为标题就清仓”的线性反应。交易员视角下，多数恐慌叙事最终会变成流动性事件；活下来的人才能在波动率回落时重新定价。地址卫生、更新签名方案、离开已知高风险旧地址，是降低自身被点名概率的最低成本动作。</p>
+          <h3>他解决不了的部分</h3>
+          <p>地址卫生解决不了 Satoshi 等无人迁移币的供给隐患——那是社会共识问题。Hayes 路径优化的是“你自己别成为最容易被打开的那扇门”，而不是替整个比特币社区完成治理。</p>
+          <h3>对未来趋势的含义</h3>
+          <p>若 Hayes 路径占上风，市场会逐渐把量子议题从“末日”改写成“运营清单”。那时波动率中枢下降，主题资金会从恐慌交易转向基础设施与合规通道。</p>`
       },
       expertPqc: {
         cover: "assets/img-cybersecurity.jpg",
         title: "后量子迁移：为什么安全产业更像慢牛",
-        meta: "产业视角 · PQC",
+        meta: "产业视角 · PQC · 完整版",
         html: `
           <p>对银行、云厂商与国防供应链，后量子迁移是多年期工程：清单盘点、算法替换、证书轮换、合规审计。支出具有一定强制性，因而股权故事常被描述为“政策驱动的确定性”。</p>
           <p>对加密市场，同样的技术换来的是另一套博弈：谁先升级，谁就能在叙事上宣称更安全；谁升级慢，谁就要持续支付风险折价。企业安全软件与量子计算相关标的吃的是预算扩张，抗量子公链吃的是风险再定价——两者相关，但波动率完全不同。</p>
+          <h3>2026–2029 产业时钟</h3>
+          <ul>
+            <li>先行者：云默认算法、浏览器证书链、大型银行试点。</li>
+            <li>跟随者：交易所托管、钱包地址类型、审计标准。</li>
+            <li>落后惩罚：机构资金无法给出合规结论，估值折价固化。</li>
+          </ul>
           <p>若你跟踪这一主题，建议同时看：国家标准推进节奏、大型云与浏览器的算法默认值变化，以及主流钱包是否出现新的地址类型与迁移工具。</p>`
+      },
+      forumRoundtable: {
+        cover: "assets/img-debate.jpg",
+        title: "圆桌纪要：Q-Day 之前，市场会先打哪一仗",
+        meta: "专家论坛 · 完整纪要",
+        html: `
+          <p>本纪要把公开表态编译成一场结构化辩论。核心不是谁嗓门大，而是三件事能否对齐：时间表、治理速度、资金模型。</p>
+          <h3>第一回合：威胁有多近</h3>
+          <p>CZ 阵营强调“算法已有，不必恐慌”；孙宇晨阵营给出更具体的个人窗口判断，同时警告休眠供给；Hayes 阵营把问题降维成个人可执行清单。三人其实都承认威胁真实，但“近到要不要今天砸盘”答案不同。</p>
+          <h3>第二回合：比特币能不能按时升级</h3>
+          <p>乐观情形是钱包与交易所先提供迁移通道，协议层随后完成；悲观情形是算法之争拖成治理表演，ETF 风控把不确定性写进模型。后者不一定导致归零，但会导致折价结构化。</p>
+          <h3>第三回合：资金站谁</h3>
+          <p>短线资金吃波动；中线资金吃“可见的升级进展”；长线机构吃合规与托管。所以同一条量子新闻，在合约盘、山寨盘和 ETF 盘上的含义并不相同。</p>
+          <div class="pull-quote">论坛的阶段性结论：先分清你在打哪一场仗，再决定仓位该不该动。</div>`
+      },
+      forumCapital: {
+        cover: "assets/img-liquidation.jpg",
+        title: "资金辩论：ETF 怕的是量子，还是风险预算",
+        meta: "专家论坛 · 资金面",
+        html: `
+          <p>如果流出只是宏观风险预算收缩，那么波动率回落、实际利率见顶后，回流可以很快。如果流出里混进了“安全假设重估”，回流会更挑标的：先回到能讲清升级路径的资产与通道。</p>
+          <h3>三个验证信号</h3>
+          <ul>
+            <li>现货 ETF 是否出现连续净流入，而不是单日脉冲。</li>
+            <li>永续资金费率与基差是否从极端位置回归。</li>
+            <li>托管与钱包是否发布可核验的迁移工具更新。</li>
+          </ul>
+          <p>只有价格上涨、没有结构信号，更像空头回补；结构信号领先价格，才更像风险偏好真实修复。</p>`
+      },
+      forumRetail: {
+        cover: "assets/img-telegram-ecosystem.jpg",
+        title: "普通人行动手册：别选边站，先分层仓位",
+        meta: "专家论坛 · 实操",
+        html: `
+          <p>把专家争论翻译成行动，通常只需要四步。</p>
+          <ul>
+            <li>第一步：写下自己能亏光也不影响生活的金额上限。</li>
+            <li>第二步：核心仓只放你愿意拿过完整迁移周期的资产。</li>
+            <li>第三步：卫星仓才去跟踪抗量子主题、流量入口或安全股。</li>
+            <li>第四步：拒绝高倍合约——叙事对了也可能死在强平上。</li>
+          </ul>
+          <p>你不需要先说服自己“CZ 对还是孙宇晨对”。你需要的是：无论谁对，你的账户都还在。</p>`
+      },
+      trendOrderly: {
+        cover: "assets/img-timeline.jpg",
+        title: "路径一详解：有序迁移如何改写定价",
+        meta: "未来趋势 · Scenario A",
+        html: `
+          <p>有序迁移的关键不是“某一天升级完成”，而是市场逐步看见逃生门：新地址类型、交易所分批迁移、开发者对算法选择形成可执行时间表。</p>
+          <h3>可能的市场表征</h3>
+          <ul>
+            <li>波动率从危机水平回落，但仍高于旧牛市中枢。</li>
+            <li>BTC 安全折价收窄，抗量子山寨热度降温。</li>
+            <li>安全软件与合规通道成为慢牛，而不是一日游。</li>
+          </ul>
+          <p>对配置者而言，这条路径最适合“核心仓持有 + 降低杠杆 + 跟踪升级里程碑”。</p>`
+      },
+      trendGridlock: {
+        cover: "assets/img-liquidation.jpg",
+        title: "路径二详解：治理僵局怎样让折价结构化",
+        meta: "未来趋势 · Scenario B",
+        html: `
+          <p>若社区长期无法就后量子方案达成共识，媒体会反复把休眠币、分叉与“谁有权冻结”推上首页。机构风控模型一旦把该不确定性固化，ETF 资金的回流条件会变苛刻。</p>
+          <h3>可能的市场表征</h3>
+          <ul>
+            <li>每次技术新闻都触发一次杠杆清洗。</li>
+            <li>资金阶段性流向可升级公链与超级应用入口。</li>
+            <li>BTC 未必单边下跌，但弹性变差，反弹更依赖宏观放水。</li>
+          </ul>
+          <p>这条路径下，主题仓可以更积极，但核心仓必须更克制，并准备更长的时间换空间。</p>`
+      },
+      trendPolicy: {
+        cover: "assets/img-cybersecurity.jpg",
+        title: "路径三详解：传统金融 PQC 倒逼加密跟跑",
+        meta: "未来趋势 · Scenario C",
+        html: `
+          <p>当银行、云与浏览器完成默认算法切换，加密资产若无法给出对等证明，会在机构尽调里被标成“技术债过重”。这时驱动涨跌的，不再只是币圈情绪，还有外部合规时钟。</p>
+          <h3>可能的市场表征</h3>
+          <ul>
+            <li>安全与身份类美股出现更稳定的预算叙事。</li>
+            <li>能出示升级路线图的链与托管方获得溢价。</li>
+            <li>纯口号型抗量子代币更容易在监管口径下退潮。</li>
+          </ul>
+          <p>配置上更接近“基础设施 + 合规通道”，而不是高换手叙事赌博。</p>`
+      },
+      trendMaster: {
+        cover: "assets/img-quantum-lab.jpg",
+        title: "2026–2029 总展望：从会不会死，到谁先升级",
+        meta: "未来趋势 · 主编展望",
+        html: `
+          <p>把三条路径放在一起看，共同点比分歧更重要：量子议题大概率不会以“突然全体归零”的方式结束，而以多年期的迁移竞赛结束。</p>
+          <h3>编辑部的工作假设</h3>
+          <ul>
+            <li>2026：叙事与清算主导，价格发现很暴力。</li>
+            <li>2027：钱包与交易所工具成为胜负手。</li>
+            <li>2028–2029：治理结果与机构模型决定折价是否收窄。</li>
+          </ul>
+          <div class="pull-quote">你要交易的不是恐惧本身，而是恐惧被制度化之后留下的折价与溢价。</div>
+          <p>因此本专题坚持把内容拆成行情、专家、主题、趋势、风控五栏：先看清楚你在哪一层决策，再决定点开哪篇长文。</p>`
       },
       themeTg: {
         cover: "assets/img-telegram-ecosystem.jpg",
@@ -1519,20 +1858,46 @@
     });
 
     const navLinks = document.querySelectorAll(".bottom-nav .nav-btn");
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach((link) => {
-          link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
-        });
+
+    function showColumn(name) {
+      const target = name || "market";
+      document.querySelectorAll(".column-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.getAttribute("data-column") === target);
       });
-    }, { rootMargin: "-45% 0px -48% 0px", threshold: 0.01 });
-    ["market", "brief", "experts", "themes", "risk"].forEach((id) => {
-      const node = document.getElementById(id);
-      if (node) spy.observe(node);
+      navLinks.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-column-target") === target);
+      });
+      window.scrollTo(0, 0);
+      try { sessionStorage.setItem("qp_column", target); } catch (err) { /* private mode */ }
+    }
+
+    navLinks.forEach((btn) => {
+      btn.addEventListener("click", () => showColumn(btn.getAttribute("data-column-target")));
+    });
+    document.querySelectorAll("[data-column-jump]").forEach((el) => {
+      el.addEventListener("click", () => showColumn(el.getAttribute("data-column-jump")));
+    });
+
+    // Fix in-column anchors that previously jumped across the long single page
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const id = link.getAttribute("href").slice(1);
+        const node = document.getElementById(id);
+        if (!node) return;
+        const panel = node.closest(".column-panel");
+        if (panel && !panel.classList.contains("active")) {
+          event.preventDefault();
+          showColumn(panel.getAttribute("data-column"));
+          setTimeout(() => node.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+        }
+      });
     });
 
     mountArticleStore();
+    try {
+      const savedCol = sessionStorage.getItem("qp_column");
+      if (savedCol) showColumn(savedCol);
+    } catch (err) { /* private mode */ }
     calcPosition();
     updateVoteStats();
     loadSpot();
