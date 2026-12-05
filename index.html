@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050811" />
+  <title>2026 量子危机与加密大变局 | 深度专题</title>
+  <style>
+    :root {
+      --bg-main: #050811;
+      --bg-card: rgba(13, 19, 36, 0.85);
+      --neon-cyan: #00f0ff;
+      --neon-purple: #a855f7;
+      --neon-red: #ff2a5f;
+      --neon-green: #10b981;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-glow: rgba(0, 240, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      overflow-x: clip;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(5, 8, 17, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glow);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-red);
+      box-shadow: 0 0 8px var(--neon-red);
+      animation: pulse 1.5s infinite;
+      flex: none;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+      100% { transform: scale(0.95); opacity: 1; }
+    }
+
+    .lang-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 20px;
+      padding: 4px 10px;
+      flex: none;
+    }
+
+    .lang-box select {
+      background: transparent;
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      outline: none;
+      max-width: 132px;
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    .lang-box select option {
+      background: #0d1324;
+      color: #fff;
+    }
+
+    .lang-status {
+      display: none;
+      font-size: 11px;
+      color: #fbbf24;
+      padding: 8px 16px 0;
+      line-height: 1.4;
+    }
+
+    .lang-status.show { display: block; }
+
+    .hero { padding: 24px 16px 8px; }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(255, 42, 95, 0.15);
+      color: var(--neon-red);
+      border: 1px solid rgba(255, 42, 95, 0.4);
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      line-height: 1.3;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, #00f0ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero p.sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .live-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--neon-green);
+      box-shadow: 0 0 8px var(--neon-green);
+      flex: none;
+    }
+
+    .live-caption {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .live-px {
+      font-family: "Courier New", monospace;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .live-chg {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: "Courier New", monospace;
+    }
+
+    .live-chg.up { color: var(--neon-green); }
+    .live-chg.down { color: var(--neon-red); }
+    .live-chg.flat { color: var(--text-secondary); }
+
+    .live-src {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--neon-cyan);
+    }
+
+    .kpi-card.danger::before { background: var(--neon-red); }
+    .kpi-card.purple::before { background: var(--neon-purple); }
+    .kpi-card.green::before { background: var(--neon-green); }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      font-family: "Courier New", monospace;
+    }
+
+    .kpi-sub {
+      font-size: 10px;
+      color: var(--neon-cyan);
+      margin-top: 2px;
+    }
+
+    .kpi-card.danger .kpi-sub { color: var(--neon-red); }
+
+    .section {
+      padding: 16px;
+      scroll-margin-top: 64px;
+    }
+
+    .sec-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sec-bar {
+      width: 4px;
+      height: 18px;
+      background: linear-gradient(to bottom, var(--neon-cyan), var(--neon-purple));
+      border-radius: 2px;
+      flex: none;
+    }
+
+    .sec-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .reason-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .reason-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .reason-head span:first-child {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .badge-num {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--neon-cyan);
+      font-family: monospace;
+      flex: none;
+    }
+
+    .reason-body {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .pk-container {
+      background: linear-gradient(145deg, rgba(16, 24, 48, 0.95), rgba(9, 13, 26, 0.95));
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .pk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pk-side {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      padding: 12px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .pk-side.cz { border-top: 3px solid #f59e0b; }
+    .pk-side.sun { border-top: 3px solid var(--neon-cyan); }
+
+    .pk-name {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .pk-role {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .pk-quote {
+      font-size: 12px;
+      color: #e2e8f0;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    .pk-point {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .vote-bar-wrap { margin-top: 4px; }
+
+    .vote-btns {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .vote-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-cz {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .btn-sun {
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+    }
+
+    .vote-btn:disabled { cursor: default; opacity: 0.72; }
+    .vote-btn.is-picked { filter: brightness(1.2); }
+
+    .progress-track {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-cz {
+      background: #f59e0b;
+      width: 54%;
+      transition: width 0.4s ease;
+    }
+
+    .progress-sun {
+      background: var(--neon-cyan);
+      width: 46%;
+      transition: width 0.4s ease;
+    }
+
+    .vote-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .tg-banner {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(168, 85, 247, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 8px;
+    }
+
+    .tg-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin: 2px 0 6px;
+    }
+
+    .tg-intro {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .tg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tg-item {
+      background: rgba(5, 8, 17, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .tg-item.full { grid-column: span 2; }
+
+    .tg-item-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 3px;
+    }
+
+    .tg-item-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .watch-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 12px;
+    }
+
+    .watch-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .theme-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .theme-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .theme-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .risk-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--neon-green);
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .risk-tag.high {
+      background: rgba(255, 42, 95, 0.15);
+      color: var(--neon-red);
+    }
+
+    .risk-tag.mid {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+    }
+
+    .theme-body {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .tickers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ticker-pill {
+      font-size: 11px;
+      font-family: monospace;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+
+    .calc-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .calc-intro {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 10px 0 14px;
+    }
+
+    .input-row span {
+      color: var(--neon-cyan);
+      font-weight: 700;
+      margin-right: 8px;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .input-row input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      width: 100%;
+      min-width: 0;
+      outline: none;
+    }
+
+    .calc-res {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .res-item {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .res-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .res-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--neon-green);
+      font-family: monospace;
+    }
+
+    .disclaimer {
+      font-size: 11px;
+      color: #64748b;
+      padding: 4px 16px 16px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(5, 8, 17, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      z-index: 99;
+    }
+
+    .nav-btn {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 56px;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover { color: var(--neon-cyan); }
+
+    .goog-te-banner-frame.skiptranslate,
+    .goog-te-gadget-icon,
+    .skiptranslate iframe,
+    #goog-gt-tt,
+    .goog-te-balloon-frame { display: none !important; }
+
+    .goog-text-highlight {
+      background: none !important;
+      box-shadow: none !important;
+    }
+
+    body { top: 0 !important; }
+    #google_translate_element { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-shell">
+    <header class="top-bar">
+      <div class="brand-logo notranslate">
+        <span class="pulse-dot"></span>
+        QUANTUM PULSE // 2026
+      </div>
+      <label class="lang-box">
+        <span aria-hidden="true">🌐</span>
+        <select id="langSelector" aria-label="Language">
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="en">English</option>
+          <option value="ms">Bahasa Melayu</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ru">Русский</option>
+          <option value="ar">العربية</option>
+          <option value="pt">Português</option>
+          <option value="hi">हिन्दी</option>
+          <option value="th">ไทย</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="it">Italiano</option>
+          <option value="tr">Türkçe</option>
+          <option value="nl">Nederlands</option>
+          <option value="pl">Polski</option>
+          <option value="uk">Українська</option>
+          <option value="sv">Svenska</option>
+          <option value="no">Norsk</option>
+          <option value="da">Dansk</option>
+          <option value="fi">Suomi</option>
+          <option value="el">Ελληνικά</option>
+          <option value="cs">Čeština</option>
+          <option value="ro">Română</option>
+          <option value="hu">Magyar</option>
+          <option value="he">עברית</option>
+          <option value="fa">فارسی</option>
+          <option value="bn">বাংলা</option>
+          <option value="ur">اردو</option>
+          <option value="tl">Filipino</option>
+          <option value="sw">Kiswahili</option>
+          <option value="zu">isiZulu</option>
+        </select>
+      </label>
+    </header>
+    <p id="langStatus" class="lang-status" role="status"></p>
+
+    <section class="hero" id="market">
+      <div class="tag-pill" data-i18n="badge">🚨 深度研报 · AI与量子危机追踪</div>
+      <h1 data-i18n="heroTitle">量子阴影下的比特币：暴跌复盘、大佬激辩与新生态突围</h1>
+      <p class="sub" data-i18n="heroSub">从 Google 量子算力预警到 CZ 与孙宇晨的隔空交锋，再到 Telegram 超级生态崛起——看懂本轮加密大洗牌的底层逻辑。</p>
+
+      <div class="live-strip" id="liveStrip">
+        <span class="live-dot"></span>
+        <span class="live-caption" data-i18n="liveCaption">BTC 现货 · 实时</span>
+        <span class="live-px notranslate" id="livePrice">—</span>
+        <span class="live-chg flat notranslate" id="liveChange"></span>
+        <span class="live-src notranslate" id="liveSrc"></span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card danger">
+          <div class="kpi-label" data-i18n="kpi1Label">BTC 暴跌区间</div>
+          <div class="kpi-val notranslate">$42K - $45K</div>
+          <div class="kpi-sub" data-i18n="kpi1Sub">较12.6万高点回撤 &gt;60%</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi2Label">衍生品连环爆仓</div>
+          <div class="kpi-val notranslate">$3.0B+</div>
+          <div class="kpi-sub" data-i18n="kpi2Sub">ETF单月净流出62亿美元</div>
+        </article>
+        <article class="kpi-card purple">
+          <div class="kpi-label" data-i18n="kpi3Label">量子破解算力门槛</div>
+          <div class="kpi-val notranslate">&lt;500K Qubits</div>
+          <div class="kpi-sub" data-i18n="kpi3Sub">Google评估骤降20倍</div>
+        </article>
+        <article class="kpi-card green">
+          <div class="kpi-label" data-i18n="kpi4Label">TG 新生态流量池</div>
+          <div class="kpi-val notranslate">1.0B MAU</div>
+          <div class="kpi-sub" data-i18n="kpi4Sub">AI Agent + 预测市场爆发</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="reasons">
+      <div class="sec-header">
+        <div class="sec-bar"></div>
+        <h2 class="sec-title" data-i18n="secReasonTitle">一、为什么暴跌？四大核心导火索</h2>
+      </div>
+
+      <article class="reason-card">
+        <div class="reason-head">
+          <span data-i18n="r1Title">1. 量子计算与 AI 加密安全恐慌</span>
+          <span class="badge-num notranslate">CRITICAL</span>
+        </div>
+        <p class="reason-body" data-i18n="r1Body">今年3月 Google Quantum AI 评估破解比特币椭圆曲线加密仅需不到 50 万物理量子比特（骤降 20 倍）；近期 Anthropic 披露 AI 密码学新研究，叠加 12 月初美国 NSA 与科技巨头联合呼吁向“抗量子标准”迁移，引发早期休眠钱包抛售恐慌。</p>
+      </article>
+
+      <article class="reason-card">
+        <div class="reason-head">
+          <span data-i18n="r2Title">2. 巨鲸抛压与 30 亿美元连环清算</span>
+          <span class="badge-num notranslate">LIQUIDATION</span>
+        </div>
+        <p class="reason-body" data-i18n="r2Body">跌破 $5.9 万与 $5 万心理防线后触发高杠杆连环爆仓；上市公司持币大户 Metaplanet 将约 9 亿美元 BTC 转入交易所并放开出售限制，加重市场踩踏。</p>
+      </article>
+
+      <article class="reason-card">
+        <div class="reason-head">
+          <span data-i18n="r3Title">3. 现货 ETF 机构资金持续撤离</span>
+          <span class="badge-num notranslate">OUTFLOW</span>
+        </div>
+        <p class="reason-body" data-i18n="r3Body">美国现货比特币 ETF 11 月创下约 62 亿美元净流出纪录，12 月初单日净流出依然高达数亿美元，失去了此前的机构买盘托底。</p>
+      </article>
+
+      <article class="reason-card">
+        <div class="reason-head">
+          <span data-i18n="r4Title">4. 美债收益率破 5% 与科技股回调</span>
+          <span class="badge-num notranslate">MACRO</span>
+        </div>
+        <p class="reason-body" data-i18n="r4Body">美国通胀粘性推高 10 年期美债收益率突破 5%，流动性收紧预期压制所有高风险资产，AI 科技股回调带动加密市场同步下挫。</p>
+      </article>
+    </section>
+
+    <section class="section" id="pk">
+      <div class="sec-header">
+        <div class="sec-bar"></div>
+        <h2 class="sec-title" data-i18n="secPkTitle">二、大佬激辩：听赵长鹏还是孙宇晨？</h2>
+      </div>
+      <div class="pk-container">
+        <div class="pk-grid">
+          <article class="pk-side cz">
+            <div class="pk-name" data-i18n="czName">赵长鹏 (CZ)</div>
+            <div class="pk-role" data-i18n="czRole">紧迫升级派 · 币安创始人</div>
+            <div class="pk-quote" data-i18n="czQuote">“抗量子方案已存在，最大挑战是去中心化网络缺乏协调，需立刻团结升级。”</div>
+            <p class="pk-point" data-i18n="czPoint">表态将投入尽可能多的时间协助加密项目应对量子威胁，警告技术升级窗口正在收窄。</p>
+          </article>
+          <article class="pk-side sun">
+            <div class="pk-name" data-i18n="sunName">孙宇晨 (Justin Sun)</div>
+            <div class="pk-role" data-i18n="sunRole">淡定乐观派 · 波场创始人</div>
+            <div class="pk-quote" data-i18n="sunQuote">“AI 不是点水成油的魔法，现有加密体系至少安全三年！”</div>
+            <p class="pk-point" data-i18n="sunPoint">直言市场对 Anthropic 密码学研究反应过度，未展示实际攻击能力，行业有充足时间适配。</p>
+          </article>
+        </div>
+        <div class="vote-bar-wrap">
+          <div class="vote-btns">
+            <button type="button" class="vote-btn btn-cz" id="btnCz" data-i18n="btnCz">支持 CZ (居安思危)</button>
+            <button type="button" class="vote-btn btn-sun" id="btnSun" data-i18n="btnSun">支持孙哥 (至少安全3年)</button>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-cz" id="barCz"></div>
+            <div class="progress-sun" id="barSun"></div>
+          </div>
+          <div class="vote-stats notranslate">
+            <span id="statCz">CZ: 54% (1,284)</span>
+            <span id="statSun">Justin Sun: 46% (1,093)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="themes">
+      <div class="sec-header">
+        <div class="sec-bar"></div>
+        <h2 class="sec-title" data-i18n="secThemeTitle">三、破局方向：四大核心投资主题</h2>
+      </div>
+
+      <div class="tg-banner">
+        <div class="theme-name" data-i18n="t1Name">🔥 主题 1：Telegram 超级生态（Durov 七大招）</div>
+        <div class="tg-kicker" data-i18n="t1Kicker">10亿月活流量入口</div>
+        <p class="tg-intro" data-i18n="t1Intro">当老牌公链陷入安全焦虑时，Pavel Durov 在 Blockchain Life 2026 推出 AI + Crypto 组合拳，打造全球超级 App：</p>
+        <div class="tg-grid">
+          <article class="tg-item">
+            <div class="tg-item-title" data-i18n="tg1t">① 算法新闻推荐</div>
+            <p class="tg-item-desc" data-i18n="tg1d">引入公域流量分发，打破频道主仅限私域订阅的瓶颈。</p>
+          </article>
+          <article class="tg-item">
+            <div class="tg-item-title" data-i18n="tg2t">② AI Agent: Dictator</div>
+            <p class="tg-item-desc" data-i18n="tg2d">支持自主搜索、编写代码、发消息及跨应用操作。</p>
+          </article>
+          <article class="tg-item">
+            <div class="tg-item-title" data-i18n="tg3t">③ 免费开发者云</div>
+            <p class="tg-item-desc" data-i18n="tg3d">通过 BotFather 免费部署机器人与小程序，降低开发门槛。</p>
+          </article>
+          <article class="tg-item">
+            <div class="tg-item-title" data-i18n="tg4t">④ Cocoon 去中心化AI</div>
+            <p class="tg-item-desc" data-i18n="tg4d">依托分布式算力网络，支持超 100 种语言实时 AI 翻译。</p>
+          </article>
+          <article class="tg-item">
+            <div class="tg-item-title" data-i18n="tg5t">⑤ Telemarket 预测市场</div>
+            <p class="tg-item-desc" data-i18n="tg5d">TON 生态推出，用户阅读新闻后可一键参与事件预测交易。</p>
+          </article>
+          <article class="tg-item">
+            <div class="tg-item-title" data-i18n="tg6t">⑥ GRAM 金融版图</div>
+            <p class="tg-item-desc" data-i18n="tg6d">全面拓展钱包质押、加密支付、数字藏品及链上应用。</p>
+          </article>
+          <article class="tg-item full">
+            <div class="tg-item-title" data-i18n="tg7t">⑦ 底层性能全面提速</div>
+            <p class="tg-item-desc" data-i18n="tg7d">群组打开提速 8 倍 · 聊天更新提速 5 倍 · 视频下载提速 4 倍 · 通话与上传提速 3 倍。</p>
+          </article>
+        </div>
+      </div>
+      <div class="watch-row">
+        <span class="watch-label" data-i18n="watchLabel">关注生态:</span>
+        <span class="ticker-pill notranslate">TON</span>
+        <span class="ticker-pill notranslate">GRAM</span>
+        <span class="ticker-pill notranslate">Telegram Mini-Apps</span>
+      </div>
+
+      <article class="theme-card">
+        <div class="theme-top">
+          <div class="theme-name" data-i18n="t2Name">🛡️ 主题 2：抗量子网络安全（美股确定性）</div>
+          <span class="risk-tag" data-i18n="t2Tag">政策驱动 · 稳健</span>
+        </div>
+        <p class="theme-body" data-i18n="t2Body">危机最大赢家。白宫、NSA 与科技巨头强制推进后量子加密（PQC）标准迁移，企业级网络安全与量子计算研发支出将迎来确定性爆发。</p>
+        <div class="tickers notranslate">
+          <span class="ticker-pill">CrowdStrike (CRWD)</span>
+          <span class="ticker-pill">Palo Alto (PANW)</span>
+          <span class="ticker-pill">IBM</span>
+          <span class="ticker-pill">IonQ</span>
+        </div>
+      </article>
+
+      <article class="theme-card">
+        <div class="theme-top">
+          <div class="theme-name" data-i18n="t3Name">⚡ 主题 3：抗量子概念公链（加密原生）</div>
+          <span class="risk-tag high" data-i18n="t3Tag">高波动 · 博弈</span>
+        </div>
+        <p class="theme-body" data-i18n="t3Body">避险资金正在寻找比 BTC 更早布局抗量子路线图或隐私加密升级的替代协议，短期具备事件驱动的逆势弹性。</p>
+        <div class="tickers notranslate">
+          <span class="ticker-pill">Zcash (ZEC - 2027抗量子路线)</span>
+          <span class="ticker-pill">NEAR</span>
+          <span class="ticker-pill">QRL</span>
+        </div>
+      </article>
+
+      <article class="theme-card">
+        <div class="theme-top">
+          <div class="theme-name" data-i18n="t4Name">🏛️ 主题 4：合规基建与现货通道</div>
+          <span class="risk-tag mid" data-i18n="t4Tag">风向标配置</span>
+        </div>
+        <p class="theme-body" data-i18n="t4Body">剧烈波动推高衍生品清算需求，待市场恐慌平息、ETF 流出止跌后，合规交易所与头部现货 ETF 仍是机构回流首站。</p>
+        <div class="tickers notranslate">
+          <span class="ticker-pill">Coinbase (COIN)</span>
+          <span class="ticker-pill">BlackRock IBIT</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="risk">
+      <div class="sec-header">
+        <div class="sec-bar"></div>
+        <h2 class="sec-title" data-i18n="secCalcTitle">四、抄底评估与防爆仓计算器</h2>
+      </div>
+      <div class="calc-box">
+        <p class="calc-intro" data-i18n="calcIntro">$42,000 为第一防线（若失守或下探 $37,000）。严禁全仓梭哈与高倍杠杆，建议仅用总流动资产的 1% - 5% 分 4 批定投（DCA）。计算器按区间中位 3% 估算。</p>
+        <div class="input-row">
+          <span class="notranslate">USD $</span>
+          <input id="capitalInput" type="number" min="0" step="100" inputmode="decimal" value="10000" aria-label="Liquid capital in USD" />
+        </div>
+        <div class="calc-res">
+          <div class="res-item">
+            <div class="res-label" data-i18n="resTotalLabel">建议加密总敞口 (3%)</div>
+            <div class="res-num notranslate" id="resTotal">$300</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label" data-i18n="resStepLabel">单次分批定投 (分4次)</div>
+            <div class="res-num notranslate" id="resStep">$75</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="disclaimer" data-i18n="disclaimer">⚠️ 风险提示：加密资产及科技股受宏观政策、技术演进影响极大，波动剧烈。本页面整合市场公开资讯与观点对比，仅供投研参考，不构成任何投资建议。实时价格来自公开行情接口，可能延迟。</p>
+
+    <nav class="bottom-nav">
+      <a class="nav-btn active" href="#market"><span>📊</span><span data-i18n="nav1">行情</span></a>
+      <a class="nav-btn" href="#reasons"><span>🔍</span><span data-i18n="nav2">诱因</span></a>
+      <a class="nav-btn" href="#pk"><span>⚔️</span><span data-i18n="nav3">大佬PK</span></a>
+      <a class="nav-btn" href="#themes"><span>🚀</span><span data-i18n="nav4">新主题</span></a>
+      <a class="nav-btn" href="#risk"><span>🛡️</span><span data-i18n="nav5">风控</span></a>
+    </nav>
+  </div>
+
+  <div id="google_translate_element"></div>
+
+  <script>
+    const LANGUAGES_36 = [
+      { code: "zh-CN", countries: ["CN", "SG"] },
+      { code: "zh-TW", countries: ["TW", "HK", "MO"] },
+      { code: "en", countries: ["US", "GB", "AU", "CA", "NZ", "IE"] },
+      { code: "ms", countries: ["MY", "BN"] },
+      { code: "id", countries: ["ID"] },
+      { code: "ja", countries: ["JP"] },
+      { code: "ko", countries: ["KR"] },
+      { code: "es", countries: ["ES", "MX", "AR", "CO", "CL", "PE"] },
+      { code: "fr", countries: ["FR", "BE", "CH"] },
+      { code: "de", countries: ["DE", "AT"] },
+      { code: "ru", countries: ["RU", "BY", "KZ"] },
+      { code: "ar", countries: ["SA", "AE", "EG", "QA", "KW"] },
+      { code: "pt", countries: ["BR", "PT"] },
+      { code: "hi", countries: ["IN"] },
+      { code: "th", countries: ["TH"] },
+      { code: "vi", countries: ["VN"] },
+      { code: "it", countries: ["IT"] },
+      { code: "tr", countries: ["TR"] },
+      { code: "nl", countries: ["NL"] },
+      { code: "pl", countries: ["PL"] },
+      { code: "uk", countries: ["UA"] },
+      { code: "sv", countries: ["SE"] },
+      { code: "no", countries: ["NO"] },
+      { code: "da", countries: ["DK"] },
+      { code: "fi", countries: ["FI"] },
+      { code: "el", countries: ["GR"] },
+      { code: "cs", countries: ["CZ"] },
+      { code: "ro", countries: ["RO"] },
+      { code: "hu", countries: ["HU"] },
+      { code: "he", countries: ["IL"] },
+      { code: "fa", countries: ["IR"] },
+      { code: "bn", countries: ["BD"] },
+      { code: "ur", countries: ["PK"] },
+      { code: "tl", countries: ["PH"] },
+      { code: "sw", countries: ["KE", "TZ"] },
+      { code: "zu", countries: ["ZA"] }
+    ];
+
+    const OFFLINE = ["zh-CN", "zh-TW", "en", "ms"];
+    const GT_MAP = { he: "iw" };
+    const TITLES = {
+      "zh-CN": "2026 量子危机与加密大变局 | 深度专题",
+      "zh-TW": "2026 量子危機與加密大變局 | 深度專題",
+      en: "2026 Quantum Crisis & Crypto Shakeout | Deep Dive",
+      ms: "2026 Krisis Kuantum & Goncangan Kripto | Laporan Khas"
+    };
+
+    const PACKS = {
+      "zh-TW": {
+        badge: "🚨 深度研報 · AI與量子危機追蹤",
+        heroTitle: "量子陰影下的比特幣：暴跌復盤、大佬激辯與新生態突圍",
+        heroSub: "從 Google 量子算力預警到 CZ 與孫宇晨的隔空交鋒，再到 Telegram 超級生態崛起——看懂本輪加密大洗牌的底層邏輯。",
+        liveCaption: "BTC 現貨 · 即時",
+        kpi1Label: "BTC 暴跌區間",
+        kpi1Sub: "較12.6萬高點回撤 >60%",
+        kpi2Label: "衍生品連環爆倉",
+        kpi2Sub: "ETF單月淨流出62億美元",
+        kpi3Label: "量子破解算力門檻",
+        kpi3Sub: "Google評估驟降20倍",
+        kpi4Label: "TG 新生態流量池",
+        kpi4Sub: "AI Agent + 預測市場爆發",
+        secReasonTitle: "一、為什麼暴跌？四大核心導火索",
+        r1Title: "1. 量子計算與 AI 加密安全恐慌",
+        r1Body: "今年3月 Google Quantum AI 評估破解比特幣橢圓曲線加密僅需不到 50 萬物理量子比特（驟降 20 倍）；近期 Anthropic 披露 AI 密碼學新研究，疊加 12 月初美國 NSA 與科技巨頭聯合呼籲向「抗量子標準」遷移，引發早期休眠錢包拋售恐慌。",
+        r2Title: "2. 巨鯨拋壓與 30 億美元連環清算",
+        r2Body: "跌破 $5.9 萬與 $5 萬心理防線後觸發高槓桿連環爆倉；上市公司持幣大戶 Metaplanet 將約 9 億美元 BTC 轉入交易所並放開出售限制，加重市場踩踏。",
+        r3Title: "3. 現貨 ETF 機構資金持續撤離",
+        r3Body: "美國現貨比特幣 ETF 11 月創下約 62 億美元淨流出紀錄，12 月初單日淨流出依然高達數億美元，失去了此前的機構買盤托底。",
+        r4Title: "4. 美債收益率破 5% 與科技股回調",
+        r4Body: "美國通脹粘性推高 10 年期美債收益率突破 5%，流動性收緊預期壓制所有高風險資產，AI 科技股回調帶動加密市場同步下挫。",
+        secPkTitle: "二、大佬激辯：聽趙長鵬還是孫宇晨？",
+        czName: "趙長鵬 (CZ)",
+        czRole: "緊迫升級派 · 幣安創始人",
+        czQuote: "「抗量子方案已存在，最大挑戰是去中心化網絡缺乏協調，需立刻團結升級。」",
+        czPoint: "表態將投入盡可能多的時間協助加密項目應對量子威脅，警告技術升級窗口正在收窄。",
+        sunName: "孫宇晨 (Justin Sun)",
+        sunRole: "淡定樂觀派 · 波場創始人",
+        sunQuote: "「AI 不是點水成油的魔法，現有加密體系至少安全三年！」",
+        sunPoint: "直言市場對 Anthropic 密碼學研究反應過度，未展示實際攻擊能力，行業有充足時間適配。",
+        btnCz: "支持 CZ (居安思危)",
+        btnSun: "支持孫哥 (至少安全3年)",
+        secThemeTitle: "三、破局方向：四大核心投資主題",
+        t1Name: "🔥 主題 1：Telegram 超級生態（Durov 七大招）",
+        t1Kicker: "10億月活流量入口",
+        t1Intro: "當老牌公鏈陷入安全焦慮時，Pavel Durov 在 Blockchain Life 2026 推出 AI + Crypto 組合拳，打造全球超級 App：",
+        tg1t: "① 演算法新聞推薦",
+        tg1d: "引入公域流量分發，打破頻道主僅限私域訂閱的瓶頸。",
+        tg2t: "② AI Agent: Dictator",
+        tg2d: "支持自主搜尋、編寫程式、發訊息及跨應用操作。",
+        tg3t: "③ 免費開發者雲",
+        tg3d: "透過 BotFather 免費部署機器人與小程式，降低開發門檻。",
+        tg4t: "④ Cocoon 去中心化AI",
+        tg4d: "依託分散式算力網絡，支持超 100 種語言即時 AI 翻譯。",
+        tg5t: "⑤ Telemarket 預測市場",
+        tg5d: "TON 生態推出，用戶閱讀新聞後可一鍵參與事件預測交易。",
+        tg6t: "⑥ GRAM 金融版圖",
+        tg6d: "全面拓展錢包質押、加密支付、數位藏品及鏈上應用。",
+        tg7t: "⑦ 底層性能全面提速",
+        tg7d: "群組打開提速 8 倍 · 聊天更新提速 5 倍 · 影片下載提速 4 倍 · 通話與上傳提速 3 倍。",
+        watchLabel: "關注生態:",
+        t2Name: "🛡️ 主題 2：抗量子網路安全（美股確定性）",
+        t2Tag: "政策驅動 · 穩健",
+        t2Body: "危機最大贏家。白宮、NSA 與科技巨頭強制推進後量子加密（PQC）標準遷移，企業級網路安全與量子計算研發支出將迎來確定性爆發。",
+        t3Name: "⚡ 主題 3：抗量子概念公鏈（加密原生）",
+        t3Tag: "高波動 · 博弈",
+        t3Body: "避險資金正在尋找比 BTC 更早布局抗量子路線圖或隱私加密升級的替代協議，短期具備事件驅動的逆勢彈性。",
+        t4Name: "🏛️ 主題 4：合規基建與現貨通道",
+        t4Tag: "風向標配置",
+        t4Body: "劇烈波動推高衍生品清算需求，待市場恐慌平息、ETF 流出止跌後，合規交易所與頭部現貨 ETF 仍是機構回流首站。",
+        secCalcTitle: "四、抄底評估與防爆倉計算器",
+        calcIntro: "$42,000 為第一防線（若失守或下探 $37,000）。嚴禁全倉梭哈與高倍槓桿，建議僅用總流動資產的 1% - 5% 分 4 批定投（DCA）。計算器按區間中位 3% 估算。",
+        resTotalLabel: "建議加密總敞口 (3%)",
+        resStepLabel: "單次分批定投 (分4次)",
+        disclaimer: "⚠️ 風險提示：加密資產及科技股受宏觀政策、技術演進影響極大，波動劇烈。本頁面整合市場公開資訊與觀點對比，僅供投研參考，不構成任何投資建議。即時價格來自公開行情接口，可能延遲。",
+        nav1: "行情",
+        nav2: "誘因",
+        nav3: "大佬PK",
+        nav4: "新主題",
+        nav5: "風控"
+      },
+      en: {
+        badge: "🚨 DEEP DIVE · AI & QUANTUM CRISIS",
+        heroTitle: "Bitcoin Under Quantum Shadow: Crash Review, Leaders Debate & New Ecosystems",
+        heroSub: "From Google Quantum AI warnings to CZ vs Justin Sun, and Telegram's Super App pivot—decode the 2026 crypto shakeout.",
+        liveCaption: "BTC spot · live",
+        kpi1Label: "BTC Crash Zone",
+        kpi1Sub: "-60%+ from $126K ATH",
+        kpi2Label: "Liquidations",
+        kpi2Sub: "$6.2B Monthly ETF Outflow",
+        kpi3Label: "Quantum Threshold",
+        kpi3Sub: "20x Drop (Google AI)",
+        kpi4Label: "TG Ecosystem",
+        kpi4Sub: "AI Agent + Prediction Market",
+        secReasonTitle: "1. Why Did BTC Crash? 4 Core Triggers",
+        r1Title: "1. Quantum computing and AI crypto-security panic",
+        r1Body: "In March, Google Quantum AI estimated that breaking Bitcoin's elliptic-curve cryptography could take fewer than 500,000 physical qubits, a 20x drop. Anthropic has since published new cryptography research, and in early December the U.S. NSA and major tech firms jointly urged a move to post-quantum standards, sparking sell-offs from early dormant wallets.",
+        r2Title: "2. Whale supply and a $3B liquidation cascade",
+        r2Body: "Breaking the $59K and $50K psychological levels triggered a high-leverage liquidation chain. Listed holder Metaplanet moved about $900 million of BTC to exchanges and lifted sale restrictions, adding to the stampede.",
+        r3Title: "3. Spot ETF institutional outflows",
+        r3Body: "U.S. spot Bitcoin ETFs posted a record of about $6.2 billion in net outflows in November. Early December still saw daily net outflows in the hundreds of millions, removing the institutional bid that had supported the market.",
+        r4Title: "4. Treasury yields above 5% and the tech selloff",
+        r4Body: "Sticky U.S. inflation pushed the 10-year Treasury yield through 5%. Tighter-liquidity expectations pressured high-risk assets, and the AI-tech pullback dragged crypto down with it.",
+        secPkTitle: "2. Clash of Titans: CZ vs Justin Sun",
+        czName: "Changpeng Zhao (CZ)",
+        czRole: "Urgent-upgrade camp · Binance founder",
+        czQuote: "\"Post-quantum options already exist. The hard part is coordinating a decentralized network. We need to upgrade together, now.\"",
+        czPoint: "He says he will spend as much time as he can helping crypto projects respond to the quantum threat, and warns the upgrade window is narrowing.",
+        sunName: "Justin Sun",
+        sunRole: "Calm-optimist camp · TRON founder",
+        sunQuote: "\"AI is not magic that turns water into oil. The current crypto stack stays safe for at least three years.\"",
+        sunPoint: "He argues the market overreacted to Anthropic's cryptography research, which showed no practical attack, and that the industry has enough time to adapt.",
+        btnCz: "Back CZ (prepare early)",
+        btnSun: "Back Justin (safe for 3 years)",
+        secThemeTitle: "3. Four Breakout Investment Themes",
+        t1Name: "🔥 Theme 1: Telegram Super-Ecosystem (Durov's 7 moves)",
+        t1Kicker: "A 1 billion MAU traffic gateway",
+        t1Intro: "While older chains wrestle with security anxiety, Pavel Durov used Blockchain Life 2026 to roll out an AI + crypto combination and build a global super app:",
+        tg1t: "① Algorithmic news",
+        tg1d: "Public distribution, so channel owners are no longer limited to private subscribers.",
+        tg2t: "② AI Agent: Dictator",
+        tg2d: "Search, write code, send messages, and act across apps on its own.",
+        tg3t: "③ Free developer cloud",
+        tg3d: "Deploy bots and mini apps through BotFather at no cost.",
+        tg4t: "④ Cocoon decentralized AI",
+        tg4d: "A distributed compute network with real-time AI translation in 100+ languages.",
+        tg5t: "⑤ Telemarket prediction markets",
+        tg5d: "A TON product: read the news, then trade the event in one tap.",
+        tg6t: "⑥ GRAM financial stack",
+        tg6d: "Wallet staking, crypto payments, digital collectibles, and on-chain apps.",
+        tg7t: "⑦ Core speed-ups",
+        tg7d: "Groups open 8× faster · chat updates 5× · video downloads 4× · calls and uploads 3×.",
+        watchLabel: "Watch:",
+        t2Name: "🛡️ Theme 2: Post-quantum cybersecurity (U.S. equities)",
+        t2Tag: "Policy-driven · steadier",
+        t2Body: "The clearest winner of the scare. The White House, the NSA, and big tech are pushing a migration to post-quantum cryptography (PQC). Enterprise security and quantum R&D spending have a visible path up.",
+        t3Name: "⚡ Theme 3: Post-quantum chains (crypto-native)",
+        t3Tag: "High volatility · tactical",
+        t3Body: "Hedging flows are looking for protocols that mapped a post-quantum roadmap, or a privacy upgrade, earlier than BTC. That can create an event-driven bounce in the short run.",
+        t4Name: "🏛️ Theme 4: Compliant rails and spot access",
+        t4Tag: "Benchmark allocation",
+        t4Body: "Violent swings raise demand for derivatives clearing. Once the panic fades and ETF outflows stabilize, regulated exchanges and the leading spot ETFs are still the first stop for returning institutions.",
+        secCalcTitle: "4. Dip Buying and Position Calculator",
+        calcIntro: "$42,000 is the first line of defense (a break can open $37,000). No all-in bets and no high leverage. Use only 1%–5% of liquid assets, split into 4 DCA tranches. The calculator uses the 3% midpoint.",
+        resTotalLabel: "Suggested crypto exposure (3%)",
+        resStepLabel: "Each DCA tranche (÷4)",
+        disclaimer: "⚠️ Risk note: crypto assets and tech stocks are highly sensitive to policy and technology, and they swing hard. This page compiles public information and opposing views for research only. It is not investment advice. Live prices come from public market APIs and may be delayed.",
+        nav1: "Market",
+        nav2: "Triggers",
+        nav3: "PK Debate",
+        nav4: "Themes",
+        nav5: "Risk"
+      },
+      ms: {
+        badge: "🚨 LAPORAN KHAS · KRISIS AI & KUANTUM",
+        heroTitle: "Bitcoin Di Bawah Bayangan Kuantum: Analisis Kejatuhan & Ekosistem Baharu",
+        heroSub: "Daripada amaran Google Quantum AI hingga perdebatan CZ vs Justin Sun, serta kebangkitan ekosistem super Telegram.",
+        liveCaption: "BTC semerta · langsung",
+        kpi1Label: "Zon Kejatuhan BTC",
+        kpi1Sub: "Susut >60% dari paras tertinggi",
+        kpi2Label: "Likuidasi Pasaran",
+        kpi2Sub: "Aliran keluar ETF $6.2B",
+        kpi3Label: "Ambang Kuantum",
+        kpi3Sub: "Turun 20x ganda (Google AI)",
+        kpi4Label: "Ekosistem TG",
+        kpi4Sub: "AI Agent + Pasaran Ramalan",
+        secReasonTitle: "1. Punca Kejatuhan BTC: 4 Faktor Utama",
+        r1Title: "1. Panik keselamatan kripto: kuantum dan AI",
+        r1Body: "Pada Mac, Google Quantum AI menganggarkan pemecahan kriptografi lengkung elips Bitcoin hanya memerlukan kurang daripada 500,000 qubit fizikal (susut 20 kali). Anthropic kemudian mendedahkan penyelidikan kriptografi baharu, dan awal Disember NSA bersama gergasi teknologi menyeru perpindahan ke standard pasca-kuantum. Itu mencetuskan jualan panik daripada dompet dorman awal.",
+        r2Title: "2. Tekanan ikan paus dan likuidasi berantai $3B",
+        r2Body: "Pecah paras psikologi $59K dan $50K mencetuskan likuidasi leverage tinggi. Pemegang awam Metaplanet memindahkan kira-kira $900 juta BTC ke bursa dan melonggarkan had jualan, menambah tekanan jualan.",
+        r3Title: "3. Aliran keluar institusi ETF semerta",
+        r3Body: "ETF Bitcoin semerta AS mencatat aliran keluar bersih sekitar $6.2 bilion pada November. Awal Disember masih melihat aliran keluar harian ratusan juta dolar, lalu kehilangan sokongan belian institusi.",
+        r4Title: "4. Hasil bon AS tembus 5% dan jualan saham teknologi",
+        r4Body: "Inflasi AS yang melekit menolak hasil bon 10 tahun melepasi 5%. Jangkaan kecairan lebih ketat menekan aset berisiko tinggi, dan penurunan saham AI menyeret pasaran kripto sekali.",
+        secPkTitle: "2. Perdebatan: CZ vs Justin Sun",
+        czName: "Zhao Changpeng (CZ)",
+        czRole: "Kem segera naik taraf · Pengasas Binance",
+        czQuote: "\"Pilihan pasca-kuantum sudah ada. Cabaran terbesar ialah rangkaian terdesentral tidak punya koordinasi. Kita perlu naik taraf bersama, sekarang.\"",
+        czPoint: "Beliau akan meluangkan sebanyak mungkin masa membantu projek kripto menghadapi ancaman kuantum, dan memberi amaran bahawa tetingkap naik taraf semakin sempit.",
+        sunName: "Justin Sun",
+        sunRole: "Kem tenang · Pengasas TRON",
+        sunQuote: "\"AI bukan sihir yang menukar air menjadi minyak. Sistem kripto semasa selamat sekurang-kurangnya tiga tahun.\"",
+        sunPoint: "Beliau berkata pasaran terlebih tindak balas terhadap penyelidikan kriptografi Anthropic, yang tidak menunjukkan serangan sebenar, dan industri ada masa yang cukup untuk menyesuaikan diri.",
+        btnCz: "Sokong CZ (bersedia awal)",
+        btnSun: "Sokong Sun (selamat 3 tahun)",
+        secThemeTitle: "3. 4 Tema Pelaburan Baharu",
+        t1Name: "🔥 Tema 1: Ekosistem super Telegram (7 langkah Durov)",
+        t1Kicker: "Pintu masuk 1 bilion pengguna aktif bulanan",
+        t1Intro: "Ketika rantaian lama cemas soal keselamatan, Pavel Durov di Blockchain Life 2026 melancarkan gabungan AI + kripto untuk membina super app global:",
+        tg1t: "① Berita cadangan algoritma",
+        tg1d: "Agihan trafik awam, supaya pemilik saluran tidak terhad kepada pelanggan peribadi.",
+        tg2t: "② AI Agent: Dictator",
+        tg2d: "Cari, tulis kod, hantar mesej, dan bertindak merentas aplikasi sendiri.",
+        tg3t: "③ Awan pembangun percuma",
+        tg3d: "Guna BotFather untuk melancar bot dan mini app secara percuma.",
+        tg4t: "④ Cocoon AI terdesentral",
+        tg4d: "Rangkaian kuasa pengiraan teragih, dengan terjemahan AI masa nyata dalam 100+ bahasa.",
+        tg5t: "⑤ Pasaran ramalan Telemarket",
+        tg5d: "Produk TON: baca berita, kemudian dagang peristiwa dalam satu ketikan.",
+        tg6t: "⑥ Jejak kewangan GRAM",
+        tg6d: "Staking dompet, bayaran kripto, koleksi digital, dan aplikasi on-chain.",
+        tg7t: "⑦ Prestasi teras dipercepat",
+        tg7d: "Buka kumpulan 8× lebih laju · kemas kini sembang 5× · muat turun video 4× · panggilan dan muat naik 3×.",
+        watchLabel: "Jejaki:",
+        t2Name: "🛡️ Tema 2: Keselamatan siber pasca-kuantum (saham AS)",
+        t2Tag: "Dorongan dasar · lebih stabil",
+        t2Body: "Pemenang paling jelas. White House, NSA, dan gergasi teknologi memaksa migrasi ke kriptografi pasca-kuantum (PQC). Perbelanjaan keselamatan perusahaan dan R&D kuantum mempunyai laluan naik yang jelas.",
+        t3Name: "⚡ Tema 3: Rantaian pasca-kuantum (asli kripto)",
+        t3Tag: "Volatiliti tinggi · taktikal",
+        t3Body: "Dana lindung nilai mencari protokol yang lebih awal daripada BTC menyusun peta jalan pasca-kuantum atau naik taraf privasi. Itu boleh memberi lantunan jangka pendek yang didorong peristiwa.",
+        t4Name: "🏛️ Tema 4: Rel pematuhan dan saluran semerta",
+        t4Tag: "Peruntukan penanda aras",
+        t4Body: "Ayunan ganas menaikkan keperluan penjelasan derivatif. Selepas panik reda dan aliran keluar ETF berhenti, bursa patuh serta ETF semerta utama kekal hentian pertama institusi yang kembali.",
+        secCalcTitle: "4. Kalkulator Risiko & Pelaburan",
+        calcIntro: "$42,000 ialah garis pertahanan pertama (jika pecah, boleh menguji $37,000). Jangan all-in dan jangan guna leverage tinggi. Gunakan hanya 1%–5% aset cair, dibahagi kepada 4 belian DCA. Kalkulator menggunakan titik tengah 3%.",
+        resTotalLabel: "Pendedahan kripto dicadang (3%)",
+        resStepLabel: "Setiap belian DCA (÷4)",
+        disclaimer: "⚠️ Amaran risiko: aset kripto dan saham teknologi sangat sensitif kepada dasar serta teknologi, dan turun naik dengan kuat. Halaman ini mengumpul maklumat awam serta pandangan bertentangan untuk rujukan penyelidikan sahaja. Ia bukan nasihat pelaburan. Harga langsung datang daripada API pasaran awam dan mungkin lewat.",
+        nav1: "Pasaran",
+        nav2: "Punca",
+        nav3: "Debat",
+        nav4: "Tema",
+        nav5: "Risiko"
+      }
+    };
+
+    const ORIGINAL = {};
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      ORIGINAL[el.getAttribute("data-i18n")] = el.textContent;
+    });
+
+    const langSelector = document.getElementById("langSelector");
+    const langStatus = document.getElementById("langStatus");
+    let currentLang = "zh-CN";
+    let votesCz = 1284;
+    let votesSun = 1093;
+    let hasVoted = false;
+    let langToken = 0;
+
+    function setLangStatus(message) {
+      langStatus.textContent = message || "";
+      langStatus.classList.toggle("show", Boolean(message));
+    }
+
+    function applyPack(code) {
+      const pack = code === "zh-CN" ? ORIGINAL : (PACKS[code] || ORIGINAL);
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        const text = pack[key] || ORIGINAL[key];
+        if (text != null) el.textContent = text;
+      });
+      document.title = TITLES[code] || TITLES["zh-CN"];
+      document.documentElement.lang = code;
+    }
+
+    function clearGoogTransCookie() {
+      const host = location.hostname;
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=" + host;
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=." + host;
+    }
+
+    function resetGoogleCombo() {
+      const gt = document.querySelector(".goog-te-combo");
+      if (!gt || !gt.value) return false;
+      gt.value = "";
+      gt.dispatchEvent(new Event("change"));
+      return true;
+    }
+
+    function triggerGoogle(code, attempt) {
+      const token = langToken;
+      const gt = document.querySelector(".goog-te-combo");
+      const mapped = GT_MAP[code] || code;
+      if (!gt) {
+        if (attempt < 24) {
+          setTimeout(() => {
+            if (token === langToken) triggerGoogle(code, attempt + 1);
+          }, 250);
+        } else if (token === langToken) {
+          setLangStatus("在线翻译暂不可用，已显示简体中文。需要能访问 Google 才能切换其余语言。");
+        }
+        return;
+      }
+      const opt = Array.from(gt.options).find((item) => item.value === mapped || item.value.endsWith("/" + mapped) || item.value.endsWith(mapped));
+      gt.value = opt ? opt.value : mapped;
+      gt.dispatchEvent(new Event("change"));
+      if (token === langToken) setLangStatus("");
+    }
+
+    function googleIsActive() {
+      const gt = document.querySelector(".goog-te-combo");
+      return !!(gt && gt.value);
+    }
+
+    function applyLanguage(code) {
+      if (!LANGUAGES_36.some((item) => item.code === code)) code = "zh-CN";
+      currentLang = code;
+      langSelector.value = code;
+      try { localStorage.setItem("preferred_lang", code); } catch (err) { /* private mode */ }
+      langToken += 1;
+      const offline = OFFLINE.indexOf(code) !== -1;
+
+      if (offline) {
+        clearGoogTransCookie();
+        if (googleIsActive()) {
+          resetGoogleCombo();
+          location.reload();
+          return;
+        }
+        applyPack(code);
+        updateVoteStats();
+        setLangStatus("");
+        return;
+      }
+
+      applyPack("zh-CN");
+      updateVoteStats();
+      setLangStatus("");
+      triggerGoogle(code, 0);
+    }
+
+    function updateVoteStats() {
+      const total = votesCz + votesSun;
+      const pctCz = Math.round((votesCz / total) * 100);
+      const pctSun = 100 - pctCz;
+      document.getElementById("barCz").style.width = pctCz + "%";
+      document.getElementById("barSun").style.width = pctSun + "%";
+      document.getElementById("statCz").textContent = "CZ: " + pctCz + "% (" + votesCz.toLocaleString("en-US") + ")";
+      document.getElementById("statSun").textContent = "Justin Sun: " + pctSun + "% (" + votesSun.toLocaleString("en-US") + ")";
+    }
+
+    function vote(side) {
+      if (hasVoted) return;
+      hasVoted = true;
+      if (side === "cz") votesCz += 1;
+      if (side === "sun") votesSun += 1;
+      updateVoteStats();
+      document.getElementById("btnCz").disabled = true;
+      document.getElementById("btnSun").disabled = true;
+      document.getElementById(side === "cz" ? "btnCz" : "btnSun").classList.add("is-picked");
+    }
+
+    function calcPosition() {
+      const raw = parseFloat(document.getElementById("capitalInput").value);
+      const val = Number.isFinite(raw) ? Math.max(0, raw) : 0;
+      const totalAlloc = Math.round(val * 0.03);
+      const stepAlloc = Math.round(totalAlloc / 4);
+      document.getElementById("resTotal").textContent = "$" + totalAlloc.toLocaleString("en-US");
+      document.getElementById("resStep").textContent = "$" + stepAlloc.toLocaleString("en-US");
+    }
+
+    function renderSpot(usd, chg, source) {
+      document.getElementById("livePrice").textContent = "$" + Math.round(usd).toLocaleString("en-US");
+      const changeEl = document.getElementById("liveChange");
+      if (chg == null || Number.isNaN(chg)) {
+        changeEl.textContent = "";
+        changeEl.className = "live-chg flat notranslate";
+      } else {
+        const sign = chg > 0 ? "+" : "";
+        changeEl.textContent = sign + chg.toFixed(2) + "%";
+        changeEl.className = "live-chg notranslate " + (chg > 0 ? "up" : chg < 0 ? "down" : "flat");
+      }
+      document.getElementById("liveSrc").textContent = source;
+    }
+
+    async function loadSpot() {
+      const sources = [
+        {
+          name: "CoinGecko",
+          url: "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true",
+          parse: (data) => ({ usd: data.bitcoin.usd, chg: data.bitcoin.usd_24h_change })
+        },
+        {
+          name: "Binance",
+          url: "https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT",
+          parse: (data) => ({ usd: parseFloat(data.lastPrice), chg: parseFloat(data.priceChangePercent) })
+        },
+        {
+          name: "Coinbase",
+          url: "https://api.coinbase.com/v2/prices/BTC-USD/spot",
+          parse: (data) => ({ usd: parseFloat(data.data.amount), chg: null })
+        }
+      ];
+
+      for (const source of sources) {
+        try {
+          const res = await fetch(source.url, { signal: AbortSignal.timeout(6000) });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const parsed = source.parse(data);
+          if (!parsed || !Number.isFinite(parsed.usd)) continue;
+          renderSpot(parsed.usd, parsed.chg, source.name);
+          return;
+        } catch (err) { /* try next source */ }
+      }
+      document.getElementById("livePrice").textContent = "—";
+      document.getElementById("liveChange").textContent = "";
+      document.getElementById("liveSrc").textContent = "";
+    }
+
+    function matchNavigatorLanguage() {
+      const navLang = (navigator.language || "zh-CN").toLowerCase();
+      const exact = LANGUAGES_36.find((item) => item.code.toLowerCase() === navLang);
+      if (exact) return exact.code;
+      if (navLang.startsWith("zh")) return navLang.includes("tw") || navLang.includes("hk") || navLang.includes("hant") ? "zh-TW" : "zh-CN";
+      const byPrefix = LANGUAGES_36.find((item) => navLang.startsWith(item.code.toLowerCase().split("-")[0]));
+      return byPrefix ? byPrefix.code : "zh-CN";
+    }
+
+    async function detectLanguageByIP() {
+      const tokenAtStart = langToken;
+      let saved = "";
+      try { saved = localStorage.getItem("preferred_lang") || ""; } catch (err) { saved = ""; }
+      if (saved && LANGUAGES_36.some((item) => item.code === saved)) {
+        applyLanguage(saved);
+        return;
+      }
+      let country = "";
+      const endpoints = ["https://ipwho.is/", "https://ipapi.co/json/"];
+      for (const endpoint of endpoints) {
+        try {
+          const res = await fetch(endpoint, { signal: AbortSignal.timeout(5000) });
+          if (!res.ok) continue;
+          const data = await res.json();
+          country = data.country_code || data.country || "";
+          if (country) break;
+        } catch (err) { /* try next */ }
+      }
+      if (tokenAtStart !== langToken) return;
+      if (!country) {
+        applyLanguage(matchNavigatorLanguage());
+        return;
+      }
+      const matched = LANGUAGES_36.find((item) => item.countries.indexOf(country) !== -1);
+      applyLanguage(matched ? matched.code : "en");
+    }
+
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: "zh-CN",
+        autoDisplay: false,
+        includedLanguages: "zh-CN,zh-TW,en,ms,id,ja,ko,es,fr,de,ru,ar,pt,hi,th,vi,it,tr,nl,pl,uk,sv,no,da,fi,el,cs,ro,hu,iw,fa,bn,ur,tl,sw,zu"
+      }, "google_translate_element");
+    }
+
+    langSelector.addEventListener("change", (event) => applyLanguage(event.target.value));
+    document.getElementById("btnCz").addEventListener("click", () => vote("cz"));
+    document.getElementById("btnSun").addEventListener("click", () => vote("sun"));
+    document.getElementById("capitalInput").addEventListener("input", calcPosition);
+
+    const navLinks = document.querySelectorAll(".bottom-nav .nav-btn");
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+        });
+      });
+    }, { rootMargin: "-45% 0px -48% 0px", threshold: 0.01 });
+    document.querySelectorAll("section[id]").forEach((section) => spy.observe(section));
+
+    try {
+      const savedEarly = localStorage.getItem("preferred_lang");
+      if (savedEarly && OFFLINE.indexOf(savedEarly) !== -1) clearGoogTransCookie();
+    } catch (err) { /* private mode */ }
+
+    calcPosition();
+    updateVoteStats();
+    loadSpot();
+    setInterval(loadSpot, 60000);
+    detectLanguageByIP();
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
