@@ -433,6 +433,17 @@
       color: #e2e8f0; font-style: italic; font-size: 15px;
     }
 
+    #articleStore {
+      position: absolute;
+      left: -10000px;
+      top: 0;
+      width: 480px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .goog-te-banner-frame.skiptranslate,
     .goog-te-gadget-icon,
     .skiptranslate iframe,
@@ -944,6 +955,7 @@
     </div>
   </div>
 
+  <div id="articleStore" aria-hidden="true"></div>
   <div id="google_translate_element"></div>
 
   <script>
@@ -1185,98 +1197,42 @@
       { code: "zu", countries: ["ZA"] }
     ];
 
-    const OFFLINE = ["zh-CN", "zh-TW", "en", "ms"];
-    const GT_MAP = { he: "iw" };
-    const TITLES = {
-      "zh-CN": "2026 量子危机与加密大变局 | 深度专题",
-      "zh-TW": "2026 量子危機與加密大變局 | 深度專題",
-      en: "2026 Quantum Crisis & Crypto Shakeout | Deep Dive",
-      ms: "2026 Krisis Kuantum & Goncangan Kripto | Laporan Khas"
-    };
-
-    const PACKS = {
-      "zh-TW": {
-        badge: "深度研報 · AI與量子危機追蹤",
-        heroTitle: "量子陰影下的比特幣：暴跌復盤、大佬激辯與新生態突圍",
-        heroSub: "從 Google Quantum AI 的算力門檻下修，到 CZ 與孫宇晨的公開交鋒，再到 Telegram 超級應用搶流量——本專題把公開言論、市場數據與可能路徑拆開給你看。",
-        liveCaption: "BTC 現貨 · 即時",
-        kpi1Label: "BTC 暴跌區間", kpi1Sub: "較12.6萬高點回撤 >60%",
-        kpi2Label: "衍生品連環爆倉", kpi2Sub: "ETF單月淨流出約62億美元",
-        kpi3Label: "量子破解門檻", kpi3Sub: "Google評估資源需求驟降",
-        kpi4Label: "TG 流量池", kpi4Sub: "AI Agent + 預測市場",
-        secReasonTitle: "一、為什麼暴跌？四大核心導火索",
-        secPkTitle: "二、大佬激辯：聽趙長鵬還是孫宇晨？",
-        secThemeTitle: "三、破局方向：四大核心投資主題",
-        secCalcTitle: "四、抄底評估與防爆倉計算器",
-        btnCz: "支持 CZ (居安思危)", btnSun: "支持孫哥 (至少安全3年)",
-        calcIntro: "$42,000 為第一防線（若失守或下探 $37,000）。嚴禁全倉梭哈與高倍槓桿，建議僅用總流動資產的 1%–5% 分 4 批定投（DCA）。計算器按區間中位 3% 估算。",
-        resTotalLabel: "建議加密總敞口 (3%)", resStepLabel: "單次分批定投 (分4次)"
-      },
-      en: {
-        badge: "DEEP DIVE · AI & QUANTUM CRISIS",
-        heroTitle: "Bitcoin Under Quantum Shadow: Crash Review, Leaders Debate & New Ecosystems",
-        heroSub: "From Google Quantum AI resource revisions to CZ vs Justin Sun, and Telegram’s super-app grab for attention—this issue unpacks public statements, market structure and possible paths.",
-        liveCaption: "BTC spot · live",
-        kpi1Label: "BTC Crash Zone", kpi1Sub: "-60%+ from $126K ATH",
-        kpi2Label: "Liquidations", kpi2Sub: "~$6.2B monthly ETF outflow",
-        kpi3Label: "Quantum Threshold", kpi3Sub: "Google estimate cut sharply",
-        kpi4Label: "TG Traffic Pool", kpi4Sub: "AI Agent + prediction markets",
-        secReasonTitle: "1. Why Did BTC Crash? 4 Core Triggers",
-        secPkTitle: "2. Clash of Titans: CZ vs Justin Sun",
-        secThemeTitle: "3. Four Breakout Investment Themes",
-        secCalcTitle: "4. Dip Buying and Position Calculator",
-        btnCz: "Back CZ (prepare early)", btnSun: "Back Justin (safe ~3 years)",
-        calcIntro: "$42,000 is the first line of defense (a break can open $37,000). No all-in bets and no high leverage. Use only 1%–5% of liquid assets, split into 4 DCA tranches. The calculator uses the 3% midpoint.",
-        resTotalLabel: "Suggested crypto exposure (3%)", resStepLabel: "Each DCA tranche (÷4)"
-      },
-      ms: {
-        badge: "LAPORAN KHAS · KRISIS AI & KUANTUM",
-        heroTitle: "Bitcoin Di Bawah Bayangan Kuantum: Analisis Kejatuhan & Ekosistem Baharu",
-        heroSub: "Daripada semakan Google Quantum AI hingga perdebatan CZ vs Justin Sun, serta perebutan trafik aplikasi super Telegram—isu ini membedah kenyataan awam, struktur pasaran dan kemungkinan hala tuju.",
-        liveCaption: "BTC semerta · langsung",
-        kpi1Label: "Zon Kejatuhan BTC", kpi1Sub: "Susut >60% dari ATH",
-        kpi2Label: "Likuidasi", kpi2Sub: "Aliran keluar ETF ~$6.2B",
-        kpi3Label: "Ambang Kuantum", kpi3Sub: "Anggaran Google turun mendadak",
-        kpi4Label: "Kolam Trafik TG", kpi4Sub: "AI Agent + pasaran ramalan",
-        secReasonTitle: "1. Punca Kejatuhan BTC: 4 Faktor Utama",
-        secPkTitle: "2. Perdebatan: CZ vs Justin Sun",
-        secThemeTitle: "3. Empat Tema Pelaburan Baharu",
-        secCalcTitle: "4. Kalkulator Risiko & Pelaburan",
-        btnCz: "Sokong CZ (bersedia awal)", btnSun: "Sokong Sun (selamat ~3 tahun)",
-        calcIntro: "$42,000 ialah garis pertahanan pertama (jika pecah, boleh menguji $37,000). Jangan all-in dan jangan guna leverage tinggi. Gunakan hanya 1%–5% aset cair, dibahagi kepada 4 belian DCA. Kalkulator menggunakan titik tengah 3%.",
-        resTotalLabel: "Pendedahan kripto dicadang (3%)", resStepLabel: "Setiap belian DCA (÷4)"
-      }
-    };
-
-    const ORIGINAL = {};
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      ORIGINAL[el.getAttribute("data-i18n")] = el.textContent;
-    });
-
+    // Only Simplified Chinese is fully native. All other languages use full-page Google Translate
+    // so the selector language always matches the visible body (no half-translated packs).
+    const GT_MAP = { he: "iw", "zh-TW": "zh-TW" };
     const langSelector = document.getElementById("langSelector");
     const langStatus = document.getElementById("langStatus");
     const reader = document.getElementById("reader");
     const readerScroll = document.getElementById("readerScroll");
+    const articleStore = document.getElementById("articleStore");
     let currentLang = "zh-CN";
     let votesCz = 1284;
     let votesSun = 1093;
     let hasVoted = false;
     let langToken = 0;
+    let pendingLang = "";
 
     function setLangStatus(message) {
       langStatus.textContent = message || "";
       langStatus.classList.toggle("show", Boolean(message));
     }
 
-    function applyPack(code) {
-      const pack = code === "zh-CN" ? ORIGINAL : (PACKS[code] || ORIGINAL);
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        const text = pack[key] || ORIGINAL[key];
-        if (text != null) el.textContent = text;
+    function mountArticleStore() {
+      articleStore.innerHTML = "";
+      Object.keys(ARTICLES).forEach((id) => {
+        const article = ARTICLES[id];
+        const section = document.createElement("section");
+        section.setAttribute("data-article-id", id);
+        section.innerHTML =
+          '<div class="reader-cover"><img src="' + article.cover + '" alt="" /></div>' +
+          '<div class="reader-pad">' +
+          '<div class="eyebrow">DEEP READ</div>' +
+          "<h2>" + article.title + "</h2>" +
+          '<div class="reader-meta">' + article.meta + "</div>" +
+          article.html +
+          "</div>";
+        articleStore.appendChild(section);
       });
-      document.title = TITLES[code] || TITLES["zh-CN"];
-      document.documentElement.lang = code;
     }
 
     function clearGoogTransCookie() {
@@ -1286,12 +1242,18 @@
       document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=." + host;
     }
 
-    function resetGoogleCombo() {
-      const gt = document.querySelector(".goog-te-combo");
-      if (!gt || !gt.value) return false;
-      gt.value = "";
-      gt.dispatchEvent(new Event("change"));
-      return true;
+    function getGoogTransTarget() {
+      const match = document.cookie.match(/(?:^|;\s*)googtrans=\/zh-CN\/([^;]+)/);
+      return match ? decodeURIComponent(match[1]) : "";
+    }
+
+    function setGoogTransCookie(code) {
+      const mapped = GT_MAP[code] || code;
+      const value = "/zh-CN/" + mapped;
+      document.cookie = "googtrans=" + value + "; path=/";
+      if (location.hostname && location.hostname.indexOf(".") !== -1) {
+        document.cookie = "googtrans=" + value + "; path=/; domain=." + location.hostname.replace(/^www\./, "");
+      }
     }
 
     function googleIsActive() {
@@ -1299,23 +1261,36 @@
       return !!(gt && gt.value);
     }
 
+    function pageLooksTranslated() {
+      return /translated|goog-te/i.test(document.documentElement.className + " " + document.body.className);
+    }
+
     function triggerGoogle(code, attempt) {
       const token = langToken;
       const gt = document.querySelector(".goog-te-combo");
       const mapped = GT_MAP[code] || code;
       if (!gt) {
-        if (attempt < 24) {
+        if (attempt < 40) {
           setTimeout(() => {
             if (token === langToken) triggerGoogle(code, attempt + 1);
           }, 250);
         } else if (token === langToken) {
-          setLangStatus("在线翻译暂不可用，已显示简体中文。需要能访问 Google 才能切换其余语言。");
+          setLangStatus("Translation unavailable. Showing Chinese. / Terjemahan gagal, paparan kekal bahasa Cina.");
         }
         return;
       }
-      const opt = Array.from(gt.options).find((item) => item.value === mapped || item.value.endsWith("/" + mapped) || item.value.endsWith(mapped));
-      gt.value = opt ? opt.value : mapped;
-      gt.dispatchEvent(new Event("change"));
+      const opt = Array.from(gt.options).find((item) =>
+        item.value === mapped ||
+        item.value === "zh-CN|" + mapped ||
+        item.value.endsWith("/" + mapped) ||
+        item.value.endsWith(mapped)
+      );
+      const nextValue = opt ? opt.value : mapped;
+      if (gt.value !== nextValue) {
+        gt.value = nextValue;
+        gt.dispatchEvent(new Event("change"));
+      }
+      document.documentElement.lang = code;
       if (token === langToken) setLangStatus("");
     }
 
@@ -1325,24 +1300,34 @@
       langSelector.value = code;
       try { localStorage.setItem("preferred_lang", code); } catch (err) { /* private mode */ }
       langToken += 1;
-      const offline = OFFLINE.indexOf(code) !== -1;
 
-      if (offline) {
+      if (code === "zh-CN") {
+        const needsReset = Boolean(getGoogTransTarget()) || googleIsActive() || pageLooksTranslated();
         clearGoogTransCookie();
-        if (googleIsActive()) {
-          resetGoogleCombo();
+        if (needsReset) {
           location.reload();
           return;
         }
-        applyPack(code);
+        document.documentElement.lang = "zh-CN";
         updateVoteStats();
         setLangStatus("");
         return;
       }
 
-      applyPack("zh-CN");
+      // Full-page translate for EVERY non-Chinese language (including en / ms / zh-TW)
+      const mapped = GT_MAP[code] || code;
+      const currentTarget = getGoogTransTarget();
+      setGoogTransCookie(code);
+      pendingLang = code;
       updateVoteStats();
-      setLangStatus("");
+
+      if (currentTarget !== mapped) {
+        // Reload once so Google Translate applies the whole page consistently
+        location.reload();
+        return;
+      }
+
+      setLangStatus("Translating… / Menterjemah…");
       triggerGoogle(code, 0);
     }
 
@@ -1377,16 +1362,24 @@
     }
 
     function openArticle(id) {
+      const stored = articleStore.querySelector('[data-article-id="' + id + '"]');
       const article = ARTICLES[id];
-      if (!article) return;
-      readerScroll.innerHTML =
-        '<div class="reader-cover"><img src="' + article.cover + '" alt="" /></div>' +
-        '<div class="reader-pad">' +
-        '<div class="eyebrow">DEEP READ</div>' +
-        '<h2 id="readerTitle">' + article.title + "</h2>" +
-        '<div class="reader-meta">' + article.meta + "</div>" +
-        article.html +
-        "</div>";
+      if (stored) {
+        readerScroll.innerHTML = stored.innerHTML;
+        const title = readerScroll.querySelector("h2");
+        if (title) title.id = "readerTitle";
+      } else if (article) {
+        readerScroll.innerHTML =
+          '<div class="reader-cover"><img src="' + article.cover + '" alt="" /></div>' +
+          '<div class="reader-pad">' +
+          '<div class="eyebrow">DEEP READ</div>' +
+          '<h2 id="readerTitle">' + article.title + "</h2>" +
+          '<div class="reader-meta">' + article.meta + "</div>" +
+          article.html +
+          "</div>";
+      } else {
+        return;
+      }
       reader.classList.add("open");
       reader.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
@@ -1491,6 +1484,9 @@
         autoDisplay: false,
         includedLanguages: "zh-CN,zh-TW,en,ms,id,ja,ko,es,fr,de,ru,ar,pt,hi,th,vi,it,tr,nl,pl,uk,sv,no,da,fi,el,cs,ro,hu,iw,fa,bn,ur,tl,sw,zu"
       }, "google_translate_element");
+      if (pendingLang && pendingLang !== "zh-CN") {
+        setTimeout(() => triggerGoogle(pendingLang, 0), 100);
+      }
     }
 
     langSelector.addEventListener("change", (event) => applyLanguage(event.target.value));
@@ -1536,11 +1532,7 @@
       if (node) spy.observe(node);
     });
 
-    try {
-      const savedEarly = localStorage.getItem("preferred_lang");
-      if (savedEarly && OFFLINE.indexOf(savedEarly) !== -1) clearGoogTransCookie();
-    } catch (err) { /* private mode */ }
-
+    mountArticleStore();
     calcPosition();
     updateVoteStats();
     loadSpot();
