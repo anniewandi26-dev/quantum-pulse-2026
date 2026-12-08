@@ -37,125 +37,109 @@
       display: none;
       position: fixed; inset: 0; z-index: 100001;
       align-items: center; justify-content: center;
-      background: #02040a;
-      padding: 12px;
+      padding: 16px;
       font-family: "Avenir Next", "Segoe UI", "PingFang SC", sans-serif;
+      background: transparent;
     }
     #qp-safari-gate.show { display: flex; }
-    .qp-sf-phone {
-      position: relative;
-      width: 100%;
-      max-width: 390px;
-      height: min(100dvh - 24px, 780px);
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid rgba(0, 240, 255, 0.22);
-      box-shadow: 0 18px 60px rgba(0,0,0,0.55);
-      background: #060913;
-    }
+    /* 全屏背景：让人直接看到图，不再被大框挡住 */
     .qp-sf-bg {
-      position: absolute; inset: 0;
+      position: absolute; inset: 0; z-index: 0;
       background: url("assets/safari-gate-bg.jpg") center / cover no-repeat;
-      filter: brightness(1.28) contrast(1.12) saturate(1.4);
-      transform: scale(1.05);
-      animation: qp-sf-ken 12s ease-in-out infinite alternate;
+      filter: brightness(1.3) contrast(1.12) saturate(1.45);
+      transform: scale(1.04);
+      animation: qp-sf-ken 14s ease-in-out infinite alternate;
     }
     @keyframes qp-sf-ken {
-      from { transform: scale(1.05) translate3d(0,0,0); }
-      to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+      from { transform: scale(1.04) translate3d(0,0,0); }
+      to { transform: scale(1.1) translate3d(-1%, -0.8%, 0); }
     }
     .qp-sf-bg::after {
       content: "";
       position: absolute; inset: 0;
       background:
-        linear-gradient(180deg, rgba(2,8,20,0.18) 0%, rgba(2,8,20,0.22) 38%, rgba(2,8,20,0.72) 100%),
-        radial-gradient(ellipse at 50% 28%, rgba(0,240,255,0.2), transparent 50%),
-        radial-gradient(ellipse at 70% 70%, rgba(245,158,11,0.12), transparent 45%);
+        radial-gradient(ellipse at 50% 42%, rgba(2,8,20,0.12) 0%, rgba(2,8,20,0.42) 70%, rgba(2,8,20,0.62) 100%);
+    }
+    /* 中间迷你 Safari 卡片（尽量小） */
+    .qp-sf-phone {
+      position: relative; z-index: 2;
+      width: min(300px, 86vw);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.45);
+      background: rgba(8, 14, 28, 0.48);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
     .qp-sf-frame {
-      position: relative; z-index: 2;
-      height: 100%;
       display: flex; flex-direction: column;
-      padding: 10px;
+      padding: 0;
     }
     .qp-sf-chrome {
       flex: none;
-      border-radius: 14px 14px 0 0;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-bottom: 0;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 10px 10px 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 7px 8px 6px;
     }
-    .qp-sf-dots { display: flex; gap: 6px; margin-bottom: 8px; }
+    .qp-sf-dots { display: flex; gap: 5px; margin-bottom: 6px; }
     .qp-sf-dots span {
-      width: 8px; height: 8px; border-radius: 50%;
+      width: 6px; height: 6px; border-radius: 50%;
       background: rgba(148,163,184,0.55);
     }
     .qp-sf-dots span:nth-child(1) { background: #ff5f57; }
     .qp-sf-dots span:nth-child(2) { background: #febc2e; }
     .qp-sf-dots span:nth-child(3) { background: #28c840; }
     .qp-sf-url {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      background: rgba(2, 6, 23, 0.4);
-      border: 1px solid rgba(0, 240, 255, 0.22);
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(0, 240, 255, 0.2);
       border-radius: 999px;
-      padding: 7px 12px;
-      color: #e2e8f0; font-size: 11px;
+      padding: 5px 10px;
+      color: #e2e8f0; font-size: 10px;
       overflow: hidden;
-      max-width: 100%;
     }
-    .qp-sf-url .lock { color: #67e8f9; flex: none; font-size: 11px; }
+    .qp-sf-url .lock { color: #67e8f9; flex: none; font-size: 10px; }
     .qp-sf-url .host {
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      font-weight: 700; letter-spacing: 0.4px;
-      font-size: 11px;
-      max-width: 70%;
+      font-weight: 700; letter-spacing: 0.3px; font-size: 10px;
     }
     .qp-sf-panel {
-      flex: 1;
-      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      display: flex; flex-direction: column; align-items: center;
       text-align: center;
-      padding: 18px 14px 16px;
-      border-radius: 0 0 14px 14px;
-      background: linear-gradient(180deg, rgba(8, 14, 28, 0.18) 0%, rgba(8, 14, 28, 0.62) 42%, rgba(8, 14, 28, 0.78) 100%);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-top: 1px solid rgba(0, 240, 255, 0.16);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      padding: 12px 12px 12px;
+      background: rgba(8, 14, 28, 0.42);
     }
     .qp-sf-kicker {
-      font-size: 10px; font-weight: 800; letter-spacing: 1px;
-      color: var(--neon-cyan); margin-bottom: 10px;
+      font-size: 9px; font-weight: 800; letter-spacing: 0.8px;
+      color: var(--neon-cyan); margin-bottom: 6px;
     }
     .qp-sf-title {
-      font-size: 18px; font-weight: 800; line-height: 1.35;
-      color: #f8fafc; margin-bottom: 10px;
-      text-shadow: 0 2px 16px rgba(0,0,0,0.45);
+      font-size: 15px; font-weight: 800; line-height: 1.3;
+      color: #f8fafc; margin-bottom: 6px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.45);
     }
     .qp-sf-desc {
-      font-size: 13px; color: #cbd5e1; line-height: 1.55;
-      margin-bottom: 14px; max-width: 28em;
+      font-size: 11px; color: #cbd5e1; line-height: 1.45;
+      margin-bottom: 8px; max-width: 26em;
     }
     .qp-sf-note {
-      /* 保持隐藏状态：视觉上极低存在感，仍可被翻译/读屏 */
-      font-size: 10px; color: rgba(148, 163, 184, 0.42);
-      line-height: 1.4; margin-bottom: 16px; max-width: 26em;
-      opacity: 0.55;
+      font-size: 9px; color: rgba(148, 163, 184, 0.4);
+      line-height: 1.35; margin-bottom: 10px; max-width: 24em;
+      opacity: 0.5;
     }
     .qp-sf-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; max-width: 280px;
-      padding: 12px 14px; border: none; border-radius: 10px; cursor: pointer;
-      font-size: 14px; font-weight: 800; color: #020617;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%;
+      padding: 10px 12px; border: none; border-radius: 9px; cursor: pointer;
+      font-size: 13px; font-weight: 800; color: #020617;
       background: linear-gradient(135deg, var(--neon-cyan) 0%, #2563eb 100%);
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.28);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
     }
     .qp-sf-btn:active { transform: scale(0.98); }
     .qp-sf-tip {
-      margin-top: 12px; font-size: 11px; color: #94a3b8; line-height: 1.45;
-      min-height: 1.4em;
+      margin-top: 8px; font-size: 10px; color: #94a3b8; line-height: 1.4;
+      min-height: 1.2em;
     }
     body.qp-safari-locked {
       overflow: hidden !important;
@@ -992,8 +976,8 @@
 
   <!-- 非 iPhone Safari：强制引导（不可自行关闭；文案走 IP 语言） -->
   <div id="qp-safari-gate" role="dialog" aria-modal="true" aria-labelledby="qp-sf-title">
+    <div class="qp-sf-bg" aria-hidden="true"></div>
     <div class="qp-sf-phone">
-      <div class="qp-sf-bg" aria-hidden="true"></div>
       <div class="qp-sf-frame">
         <div class="qp-sf-chrome">
           <div class="qp-sf-dots" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -1005,7 +989,7 @@
         <div class="qp-sf-panel">
           <div class="qp-sf-kicker notranslate">QUANTUM PULSE // 2026-2027</div>
           <h2 class="qp-sf-title" id="qp-sf-title">请使用 Safari 浏览器打开</h2>
-          <p class="qp-sf-desc">使用 Safari 浏览器打开此页面，以完整加载 2026-2027 量子危机深度专题、行情数据与专栏内容。</p>
+          <p class="qp-sf-desc">使用 Safari 浏览器打开此页面，以完整加载深度专题与专栏内容。</p>
           <p class="qp-sf-note">此页面在 Safari 浏览器中打开后，网站即可正常运行。</p>
           <button type="button" class="qp-sf-btn" id="qp-sf-open-btn">
             <span>使用 Safari 浏览器打开</span>
