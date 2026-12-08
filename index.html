@@ -56,15 +56,21 @@
     .qp-sf-bg {
       position: absolute; inset: 0;
       background: url("assets/safari-gate-bg.jpg") center / cover no-repeat;
-      filter: brightness(1.15) saturate(1.25);
-      transform: scale(1.03);
+      filter: brightness(1.28) contrast(1.12) saturate(1.4);
+      transform: scale(1.05);
+      animation: qp-sf-ken 12s ease-in-out infinite alternate;
+    }
+    @keyframes qp-sf-ken {
+      from { transform: scale(1.05) translate3d(0,0,0); }
+      to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
     }
     .qp-sf-bg::after {
       content: "";
       position: absolute; inset: 0;
       background:
-        linear-gradient(180deg, rgba(2,8,20,0.35) 0%, rgba(2,8,20,0.55) 45%, rgba(2,8,20,0.82) 100%),
-        radial-gradient(ellipse at 50% 20%, rgba(0,240,255,0.16), transparent 55%);
+        linear-gradient(180deg, rgba(2,8,20,0.18) 0%, rgba(2,8,20,0.22) 38%, rgba(2,8,20,0.72) 100%),
+        radial-gradient(ellipse at 50% 28%, rgba(0,240,255,0.2), transparent 50%),
+        radial-gradient(ellipse at 70% 70%, rgba(245,158,11,0.12), transparent 45%);
     }
     .qp-sf-frame {
       position: relative; z-index: 2;
@@ -91,30 +97,33 @@
     .qp-sf-dots span:nth-child(2) { background: #febc2e; }
     .qp-sf-dots span:nth-child(3) { background: #28c840; }
     .qp-sf-url {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(2, 6, 23, 0.55);
-      border: 1px solid rgba(0, 240, 255, 0.2);
-      border-radius: 9px;
-      padding: 8px 10px;
-      color: #cbd5e1; font-size: 11px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: rgba(2, 6, 23, 0.4);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 999px;
+      padding: 7px 12px;
+      color: #e2e8f0; font-size: 11px;
       overflow: hidden;
+      max-width: 100%;
     }
-    .qp-sf-url .lock { color: #67e8f9; flex: none; font-size: 12px; }
+    .qp-sf-url .lock { color: #67e8f9; flex: none; font-size: 11px; }
     .qp-sf-url .host {
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      font-family: ui-monospace, monospace;
+      font-weight: 700; letter-spacing: 0.4px;
+      font-size: 11px;
+      max-width: 70%;
     }
     .qp-sf-panel {
       flex: 1;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
       text-align: center;
-      padding: 22px 16px 18px;
+      padding: 18px 14px 16px;
       border-radius: 0 0 14px 14px;
-      background: rgba(8, 14, 28, 0.52);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-top: 1px solid rgba(0, 240, 255, 0.14);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(8, 14, 28, 0.18) 0%, rgba(8, 14, 28, 0.62) 42%, rgba(8, 14, 28, 0.78) 100%);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-top: 1px solid rgba(0, 240, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
     .qp-sf-kicker {
       font-size: 10px; font-weight: 800; letter-spacing: 1px;
@@ -990,7 +999,7 @@
           <div class="qp-sf-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="qp-sf-url">
             <span class="lock notranslate" aria-hidden="true">🔒</span>
-            <span class="host notranslate" id="qp-sf-host">quantum-pulse</span>
+            <span class="host notranslate" id="qp-sf-host">quantum-pulse.app</span>
           </div>
         </div>
         <div class="qp-sf-panel">
@@ -3018,7 +3027,8 @@
       if (!gate || !btn) return false;
 
       if (hostEl) {
-        hostEl.textContent = (location.host || "quantum-pulse") + (location.pathname || "/");
+        // 地址栏只展示品牌短名，不暴露冗长 github.io 路径
+        hostEl.textContent = "quantum-pulse.app";
       }
 
       if (isIPhoneSafari()) {
