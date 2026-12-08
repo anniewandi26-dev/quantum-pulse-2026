@@ -2017,6 +2017,24 @@
       });
     }
 
+    function isManualLang() {
+      try { return localStorage.getItem("lang_manual") === "1"; } catch (err) { return false; }
+    }
+
+    function markManualLang(code) {
+      try {
+        localStorage.setItem("lang_manual", "1");
+        localStorage.setItem("preferred_lang", code);
+      } catch (err) { /* private mode */ }
+    }
+
+    function markAutoLang(code) {
+      try {
+        localStorage.setItem("preferred_lang", code);
+        localStorage.removeItem("lang_manual");
+      } catch (err) { /* private mode */ }
+    }
+
     function clearGoogTransCookie() {
       const host = location.hostname;
       document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
@@ -2047,6 +2065,11 @@
       return /translated|goog-te/i.test(document.documentElement.className + " " + document.body.className);
     }
 
+    function langLabel(code) {
+      const opt = Array.from(langSelector.options).find((item) => item.value === code);
+      return opt ? opt.textContent : code;
+    }
+
     function triggerGoogle(code, attempt) {
       const token = langToken;
       const gt = document.querySelector(".goog-te-combo");
@@ -2057,7 +2080,7 @@
             if (token === langToken) triggerGoogle(code, attempt + 1);
           }, 250);
         } else if (token === langToken) {
-          setLangStatus("Translation unavailable. Showing Chinese. / Terjemahan gagal, paparan kekal bahasa Cina.");
+          setLangStatus("在线翻译暂不可用。IP 语言已选中，但正文需能访问 Google 才能整页翻译。");
         }
         return;
       }
@@ -2073,15 +2096,26 @@
         gt.dispatchEvent(new Event("change"));
       }
       document.documentElement.lang = code;
-      if (token === langToken) setLangStatus("");
+      if (token === langToken) {
+        const note = window.__qpLangNote || "";
+        setLangStatus(note);
+        if (note) setTimeout(() => { if (langStatus.textContent === note) setLangStatus(""); }, 4200);
+      }
     }
 
-    function applyLanguage(code) {
+    // opts.fromIP / opts.manual / opts.note control persistence + status
+    function applyLanguage(code, opts) {
+      opts = opts || {};
       if (!LANGUAGES_36.some((item) => item.code === code)) code = "zh-CN";
       currentLang = code;
       langSelector.value = code;
-      try { localStorage.setItem("preferred_lang", code); } catch (err) { /* private mode */ }
+      if (opts.manual) markManualLang(code);
+      else if (opts.fromIP) markAutoLang(code);
+      else {
+        try { localStorage.setItem("preferred_lang", code); } catch (err) { /* private mode */ }
+      }
       langToken += 1;
+      window.__qpLangNote = opts.note || "";
 
       if (code === "zh-CN") {
         const needsReset = Boolean(getGoogTransTarget()) || googleIsActive() || pageLooksTranslated();
@@ -2092,11 +2126,11 @@
         }
         document.documentElement.lang = "zh-CN";
         updateVoteStats();
-        setLangStatus("");
+        setLangStatus(opts.note || "");
+        if (opts.note) setTimeout(() => { if (langStatus.textContent === opts.note) setLangStatus(""); }, 4200);
         return;
       }
 
-      // Full-page translate for EVERY non-Chinese language (including en / ms / zh-TW)
       const mapped = GT_MAP[code] || code;
       const currentTarget = getGoogTransTarget();
       setGoogTransCookie(code);
@@ -2104,12 +2138,11 @@
       updateVoteStats();
 
       if (currentTarget !== mapped) {
-        // Reload once so Google Translate applies the whole page consistently
         location.reload();
         return;
       }
 
-      setLangStatus("Translating… / Menterjemah…");
+      setLangStatus(opts.note || ("Translating to " + langLabel(code) + "…"));
       triggerGoogle(code, 0);
     }
 
@@ -2232,32 +2265,57 @@
       return byPrefix ? byPrefix.code : "zh-CN";
     }
 
-    async function detectLanguageByIP() {
-      const tokenAtStart = langToken;
-      let saved = "";
-      try { saved = localStorage.getItem("preferred_lang") || ""; } catch (err) { saved = ""; }
-      if (saved && LANGUAGES_36.some((item) => item.code === saved)) {
-        applyLanguage(saved);
-        return;
-      }
-      let country = "";
-      const endpoints = ["https://ipwho.is/", "https://ipapi.co/json/"];
+    async function fetchCountryCode() {
+      const endpoints = [
+        { url: "https://api.country.is/", parse: (data) => data.country },
+        { url: "https://get.geojs.io/v1/ip/country.json", parse: (data) => data.country },
+        { url: "https://ipwho.is/", parse: (data) => (data && data.success === false ? "" : data.country_code) },
+        { url: "https://ipapi.co/json/", parse: (data) => data.country_code || data.country }
+      ];
       for (const endpoint of endpoints) {
         try {
-          const res = await fetch(endpoint, { signal: AbortSignal.timeout(5000) });
+          const res = await fetch(endpoint.url, { signal: AbortSignal.timeout(4500), cache: "no-store" });
           if (!res.ok) continue;
           const data = await res.json();
-          country = data.country_code || data.country || "";
-          if (country) break;
+          const code = String(endpoint.parse(data) || "").trim().toUpperCase();
+          if (/^[A-Z]{2}$/.test(code)) return code;
         } catch (err) { /* try next */ }
       }
+      return "";
+    }
+
+    async function detectLanguageByIP() {
+      const tokenAtStart = langToken;
+
+      // Only skip IP when user manually picked a language in the dropdown
+      if (isManualLang()) {
+        let saved = "";
+        try { saved = localStorage.getItem("preferred_lang") || ""; } catch (err) { saved = ""; }
+        if (saved && LANGUAGES_36.some((item) => item.code === saved)) {
+          applyLanguage(saved, { note: "已使用你手动选择的语言" });
+          return;
+        }
+      }
+
+      setLangStatus("正在按 IP 识别语言…");
+      const country = await fetchCountryCode();
       if (tokenAtStart !== langToken) return;
+
       if (!country) {
-        applyLanguage(matchNavigatorLanguage());
+        const fallback = matchNavigatorLanguage();
+        applyLanguage(fallback, {
+          fromIP: false,
+          note: "IP 识别失败，已回退浏览器语言：" + langLabel(fallback)
+        });
         return;
       }
+
       const matched = LANGUAGES_36.find((item) => item.countries.indexOf(country) !== -1);
-      applyLanguage(matched ? matched.code : "en");
+      const code = matched ? matched.code : "en";
+      applyLanguage(code, {
+        fromIP: true,
+        note: "已根据 IP（" + country + "）切换为 " + langLabel(code)
+      });
     }
 
     function googleTranslateElementInit() {
@@ -2268,10 +2326,23 @@
       }, "google_translate_element");
       if (pendingLang && pendingLang !== "zh-CN") {
         setTimeout(() => triggerGoogle(pendingLang, 0), 100);
+      } else {
+        // Cookie may already be set by IP detect before GT script finished loading
+        const cookieLang = getGoogTransTarget();
+        if (cookieLang) {
+          const mapped = Object.keys(GT_MAP).find((key) => GT_MAP[key] === cookieLang) || cookieLang;
+          const hit = LANGUAGES_36.find((item) => item.code === mapped || item.code === cookieLang || (GT_MAP[item.code] || item.code) === cookieLang);
+          if (hit && hit.code !== "zh-CN") {
+            pendingLang = hit.code;
+            setTimeout(() => triggerGoogle(hit.code, 0), 120);
+          }
+        }
       }
     }
 
-    langSelector.addEventListener("change", (event) => applyLanguage(event.target.value));
+    langSelector.addEventListener("change", (event) => {
+      applyLanguage(event.target.value, { manual: true, note: "已手动切换语言" });
+    });
     document.getElementById("btnCz").addEventListener("click", () => vote("cz"));
     document.getElementById("btnSun").addEventListener("click", () => vote("sun"));
     document.getElementById("capitalInput").addEventListener("input", calcPosition);
