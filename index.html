@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
-  <title>2026 量子危机与加密大变局 | 深度专题</title>
+  <title>2026-2027 量子危机与加密大变局 | 深度专题</title>
   <style>
     :root {
       --bg-main: #050811;
@@ -584,65 +584,97 @@
       html { scroll-behavior: auto; }
     }
 
-    /* ===== Entry gate (开屏门户) ===== */
+    /* ===== Entry gate (开屏门户 · 手机优先) ===== */
     .qp-gate {
       position: fixed; inset: 0; z-index: 9999;
       background: #060913; color: var(--text-primary);
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
       font-family: "Avenir Next", "Segoe UI", "PingFang SC", sans-serif;
       transition: opacity 0.8s ease, visibility 0.8s ease;
+      overflow: hidden;
     }
     .qp-gate.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
     .qp-bg-slider {
       position: absolute; inset: 0; z-index: -2;
       background-size: cover; background-position: center;
       transition: background-image 0.8s ease-in-out, transform 2.5s linear;
-      transform: scale(1.03);
+      transform: scale(1.02);
     }
     .qp-bg-overlay {
       position: absolute; inset: 0; z-index: -1;
-      background: radial-gradient(circle at center, rgba(6,9,19,0.55) 0%, rgba(6,9,19,0.92) 100%);
+      background: radial-gradient(circle at 50% 42%, rgba(6,9,19,0.45) 0%, rgba(6,9,19,0.88) 68%, rgba(6,9,19,0.96) 100%);
     }
-    .qp-gate-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; position: relative; z-index: 1; }
+    .qp-gate-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      position: relative; z-index: 1; flex: none;
+    }
     .qp-badge {
       border: 1px solid rgba(0, 240, 255, 0.4); background: rgba(0, 240, 255, 0.1);
-      color: var(--neon-cyan); padding: 0.35rem 0.75rem; border-radius: 999px;
-      font-size: 0.68rem; letter-spacing: 0.8px; font-weight: 700;
+      color: var(--neon-cyan); padding: 0.22rem 0.55rem; border-radius: 999px;
+      font-size: 0.58rem; letter-spacing: 0.4px; font-weight: 700;
+      max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .qp-counter { font-family: ui-monospace, monospace; color: var(--text-secondary); font-size: 0.85rem; }
-    .qp-hero-content { max-width: 720px; margin: auto; text-align: center; position: relative; z-index: 1; padding: 0 4px; }
-    .qp-ad-tag { color: var(--amber); font-weight: 700; font-size: 0.78rem; letter-spacing: 1.5px; margin-bottom: 0.7rem; }
+    .qp-counter { font-family: ui-monospace, monospace; color: var(--text-secondary); font-size: 0.72rem; flex: none; }
+    .qp-hero-content {
+      max-width: 420px; width: 100%; margin: auto 0 auto;
+      text-align: center; position: relative; z-index: 1; padding: 0 2px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .qp-ad-tag {
+      color: var(--amber); font-weight: 700; font-size: 0.68rem; letter-spacing: 1px;
+      margin-bottom: 0.4rem; max-width: 100%;
+      display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+    }
     .qp-ad-title {
-      font-size: clamp(1.45rem, 5.2vw, 2.4rem); font-weight: 800; line-height: 1.25;
-      margin-bottom: 0.85rem; font-family: Georgia, "Songti SC", serif;
+      font-size: clamp(1.05rem, 4.6vw, 1.55rem); font-weight: 800; line-height: 1.28;
+      margin-bottom: 0.45rem; font-family: Georgia, "Songti SC", serif;
+      max-width: 100%;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .qp-ad-desc { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; }
-    .qp-dots { display: flex; justify-content: center; gap: 0.4rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
-    .qp-dot { width: 22px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; transition: 0.3s; }
-    .qp-dot.active { background: var(--neon-cyan); width: 36px; }
+    .qp-ad-desc {
+      color: #cbd5e1; font-size: 0.78rem; line-height: 1.45; margin-bottom: 0.85rem;
+      max-width: 34em;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .qp-dots { display: flex; justify-content: center; gap: 0.28rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+    .qp-dot { width: 14px; height: 3px; background: rgba(255,255,255,0.22); border-radius: 2px; transition: 0.3s; }
+    .qp-dot.active { background: var(--neon-cyan); width: 24px; }
     .qp-enter-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
       background: linear-gradient(135deg, var(--neon-cyan) 0%, #2563eb 100%);
-      color: #020617; font-weight: 800; font-size: 0.98rem;
-      padding: 0.95rem 1.5rem; border: none; border-radius: 10px; cursor: pointer;
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.35); transition: transform 0.2s, box-shadow 0.2s;
-      width: min(100%, 360px);
+      color: #020617; font-weight: 800; font-size: 0.82rem; line-height: 1.25;
+      padding: 0.72rem 0.9rem; border: none; border-radius: 10px; cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28); transition: transform 0.2s, box-shadow 0.2s;
+      width: 100%; max-width: 280px;
     }
-    .qp-enter-btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(0, 240, 255, 0.55); }
+    .qp-enter-btn span {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      text-align: center;
+    }
+    .qp-enter-btn svg { flex: none; width: 16px; height: 16px; }
+    .qp-enter-btn:hover { transform: translateY(-1px); box-shadow: 0 0 28px rgba(0, 240, 255, 0.45); }
     .qp-hidden { display: none !important; }
-    .qp-loader-box { max-width: 480px; margin: auto; text-align: center; width: 100%; position: relative; z-index: 1; }
+    .qp-loader-box { max-width: 360px; margin: auto; text-align: center; width: 100%; position: relative; z-index: 1; padding: 0 4px; }
     .qp-spinner {
-      width: 52px; height: 52px; margin: 0 auto 1.25rem;
+      width: 40px; height: 40px; margin: 0 auto 0.9rem;
       border: 3px solid rgba(0, 240, 255, 0.15); border-top-color: var(--neon-cyan);
       border-radius: 50%; animation: qp-spin 1s linear infinite;
     }
     @keyframes qp-spin { to { transform: rotate(360deg); } }
-    .qp-loader-title { font-size: 1.2rem; margin-bottom: 0.45rem; color: var(--neon-cyan); }
-    .qp-loader-status { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem; min-height: 1.4em; }
-    .qp-progress-track { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-bottom: 0.7rem; }
+    .qp-loader-title { font-size: 1rem; margin-bottom: 0.35rem; color: var(--neon-cyan); }
+    .qp-loader-status { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 1rem; min-height: 2.4em; line-height: 1.4; }
+    .qp-progress-track { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-bottom: 0.55rem; }
     .qp-progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--amber)); transition: width 0.1s linear; }
-    .qp-countdown { font-family: ui-monospace, monospace; font-size: 0.8rem; color: #64748b; }
+    .qp-countdown { font-family: ui-monospace, monospace; font-size: 0.72rem; color: #64748b; }
+
+    @media (min-width: 480px) {
+      .qp-gate { padding: 1.25rem 1.5rem calc(1.25rem + env(safe-area-inset-bottom)); }
+      .qp-ad-title { font-size: clamp(1.35rem, 3.2vw, 2rem); -webkit-line-clamp: 3; }
+      .qp-ad-desc { font-size: 0.92rem; -webkit-line-clamp: 3; }
+      .qp-enter-btn { font-size: 0.95rem; max-width: 320px; padding: 0.9rem 1.25rem; }
+      .qp-badge { font-size: 0.68rem; }
+    }
 
     /* ===== Enrichment pack ===== */
     .qp-enrichment-pack { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
@@ -705,7 +737,7 @@
     <div id="qp-bg-slider" class="qp-bg-slider"></div>
     <div class="qp-bg-overlay"></div>
     <div class="qp-gate-header">
-      <span class="qp-badge">QUANTUM PULSE // 2026 SPECIAL REPORT</span>
+      <span class="qp-badge notranslate">QUANTUM PULSE // 2026-2027</span>
       <span id="qp-slide-counter" class="qp-counter">01 / 10</span>
     </div>
     <div id="qp-hero-content" class="qp-hero-content">
@@ -714,8 +746,8 @@
       <p id="qp-ad-desc" class="qp-ad-desc">椭圆曲线加密面临史上最大压力测试，超 25% 暴露公钥 BTC 遭重新定价。</p>
       <div id="qp-dots" class="qp-dots"></div>
       <button type="button" id="qp-enter-btn" class="qp-enter-btn">
-        <span>进入 2026 深度研报主站</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <span>进入主站 · 2026-2027</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M5 12h14M12 5l7 7-7 7"/>
         </svg>
       </button>
@@ -735,7 +767,7 @@
     <header class="top-bar">
       <div class="brand-logo notranslate">
         <span class="pulse-dot"></span>
-        QUANTUM PULSE // 2026
+        QUANTUM PULSE // 2026-2027
       </div>
       <label class="lang-box">
         <span aria-hidden="true">🌐</span>
@@ -2673,11 +2705,11 @@
 
     const navLinks = document.querySelectorAll(".bottom-nav .nav-btn");
     const COL_TITLES = {
-      market: "行情专栏 | QUANTUM PULSE 2026",
-      experts: "专家专栏 | QUANTUM PULSE 2026",
-      themes: "主题专栏 | QUANTUM PULSE 2026",
-      trends: "趋势专栏 | QUANTUM PULSE 2026",
-      risk: "风控专栏 | QUANTUM PULSE 2026"
+      market: "行情专栏 | QUANTUM PULSE 2026-2027",
+      experts: "专家专栏 | QUANTUM PULSE 2026-2027",
+      themes: "主题专栏 | QUANTUM PULSE 2026-2027",
+      trends: "趋势专栏 | QUANTUM PULSE 2026-2027",
+      risk: "风控专栏 | QUANTUM PULSE 2026-2027"
     };
 
     function getColumnFromUrl() {
