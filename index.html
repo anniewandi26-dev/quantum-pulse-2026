@@ -2850,7 +2850,7 @@
         setTimeout(function () {
           if (document.querySelector(".goog-te-combo")) done(true);
           else done(false, new Error("timeout"));
-        }, 12000);
+        }, 2800);
       });
       return gtLoadPromise;
     }
@@ -2861,41 +2861,48 @@
         (function tick() {
           if (fn()) return resolve(true);
           if (Date.now() - start >= timeoutMs) return resolve(false);
-          setTimeout(tick, stepMs || 150);
+          setTimeout(tick, stepMs || 120);
         })();
       });
     }
 
+    function keepTranslatingInBackground(code) {
+      if (!code || code === "zh-CN") return;
+      [400, 1200, 2500, 4500, 7000].forEach(function (ms) {
+        setTimeout(function () {
+          if (currentLang === code) selectGoogleLang(code);
+        }, ms);
+      });
+    }
+
+    // 快速尝试翻译：最多约 2 秒，绝不长时间卡住开屏
     async function ensureTranslated(code) {
       if (!code || code === "zh-CN") return true;
       setGoogTransCookie(code);
-      setBootMsg("正在加载 " + langLabel(code) + " 翻译…");
       try {
-        await loadGoogleTranslate();
+        await Promise.race([
+          loadGoogleTranslate(),
+          new Promise(function (_, reject) { setTimeout(function () { reject(new Error("gt-cap")); }, 2200); })
+        ]);
       } catch (err) {
-        setLangStatus("翻译服务加载失败（可能被广告拦截）。选择器已是 " + langLabel(code) + "，正文暂为中文。");
+        keepTranslatingInBackground(code);
         return false;
       }
       const comboReady = await waitFor(function () {
         const gt = document.querySelector(".goog-te-combo");
         return !!(gt && gt.options && gt.options.length > 1);
-      }, 10000, 120);
+      }, 1500, 100);
       if (!comboReady) {
-        setLangStatus("翻译组件未就绪。请关闭广告拦截后刷新。");
+        keepTranslatingInBackground(code);
         return false;
       }
-
-      for (let i = 0; i < 8; i++) {
-        selectGoogleLang(code);
-        const ok = await waitFor(pageLooksTranslated, 900, 120);
-        if (ok) return true;
-      }
-      // 最后再试一次
       selectGoogleLang(code);
-      return await waitFor(pageLooksTranslated, 2000, 150);
+      const ok = await waitFor(pageLooksTranslated, 800, 100);
+      keepTranslatingInBackground(code);
+      return ok;
     }
 
-    // opts.fromIP / opts.manual / opts.note — 不再狂刷 reload，避免语言来回跳
+    // opts.fromIP / opts.manual / opts.note / opts.skipBoot
     async function applyLanguage(code, opts) {
       opts = opts || {};
       if (!LANGUAGES_36.some((item) => item.code === code)) code = "zh-CN";
@@ -2917,7 +2924,6 @@
         clearGoogTransCookie();
         try { sessionStorage.setItem("qp_lang_code", "zh-CN"); } catch (err) { /* private */ }
         if (wasTranslated) {
-          // 只有回到中文才需要 reload 清掉 GT DOM
           location.reload();
           return;
         }
@@ -2928,16 +2934,19 @@
       }
 
       updateVoteStats();
-      setLangStatus(opts.note || ("切换为 " + langLabel(code) + "…"));
+      setLangStatus(opts.note || ("切换为 " + langLabel(code)));
+      // 先放行页面，翻译在短窗口内尽力完成，其余后台继续
+      if (!opts.holdBoot) hideLangBoot();
       const ok = await ensureTranslated(code);
       if (token !== langToken) return;
       if (ok) {
-        setLangStatus((opts.note ? opts.note + " · " : "") + "正文已同步为 " + langLabel(code));
+        setLangStatus((opts.note ? opts.note + " · " : "") + langLabel(code));
         setTimeout(function () {
-          if (langStatus.textContent.indexOf("正文已同步") !== -1) setLangStatus("");
-        }, 6000);
+          if (langStatus.textContent.indexOf(langLabel(code)) !== -1) setLangStatus("");
+        }, 5000);
       } else {
-        setLangStatus("已选 " + langLabel(code) + "，但正文未翻成功。请关广告拦截后刷新。");
+        setLangStatus(langLabel(code) + " 已按 IP 选中，正文翻译后台继续…");
+        setTimeout(function () { if (/后台继续/.test(langStatus.textContent)) setLangStatus(""); }, 4000);
       }
       hideLangBoot();
     }
@@ -2952,10 +2961,13 @@
         }
       }
       setBootMsg("正在按 IP 识别地区…");
-      const country = await fetchCountryCode();
+      const country = await Promise.race([
+        fetchCountryCode(),
+        new Promise(function (resolve) { setTimeout(function () { resolve(""); }, 2200); })
+      ]);
       if (!country) {
         const fallback = matchNavigatorLanguage();
-        return { code: fallback, country: "", note: "IP 失败，回退 " + langLabel(fallback) };
+        return { code: fallback, country: "", note: "IP 超时，回退 " + langLabel(fallback) };
       }
       const matched = LANGUAGES_36.find((item) => item.countries.indexOf(country) !== -1);
       const code = matched ? matched.code : "en";
@@ -2964,12 +2976,11 @@
 
     function isIPhoneSafari() {
       const ua = navigator.userAgent || "";
-      // 仅放行 iPhone 上的 Safari；电脑 / Android / 微信内置 / Chrome 等一律拦截
-      if (!/iPhone/i.test(ua)) return false;
-      if (/MicroMessenger|QQ\/|WeiBo|AlipayClient|DingTalk|CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo/i.test(ua)) {
+      // 目标用户：iPhone Safari（含 iPod）；排除微信/Chrome/Firefox 等套壳
+      if (!/iPhone|iPod/i.test(ua)) return false;
+      if (/MicroMessenger|QQ\/|WeiBo|AlipayClient|DingTalk|CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo|Instagram|FBAN|FBAV/i.test(ua)) {
         return false;
       }
-      // iOS Safari 通常同时含 Safari 与 Version，且不含 Chrome 标识
       const looksSafari = /Safari/i.test(ua) && /Version\//i.test(ua) && !/Chrome|Chromium|CriOS/i.test(ua);
       return looksSafari;
     }
@@ -3064,27 +3075,45 @@
     async function bootLanguage() {
       showLangBoot();
       setBootMsg("正在按 IP 匹配语言…");
+      // 硬保险：最多 3.2 秒必须放行，避免永久卡在翻译遮罩
+      const forceOpen = setTimeout(function () {
+        hideLangBoot();
+        initSafariGate();
+      }, 3200);
       try {
         try {
           sessionStorage.removeItem("qp_gt_boot");
           sessionStorage.removeItem("qp_gt_hard_reload");
         } catch (err0) { /* private */ }
+
         const resolved = await resolveLangCode();
         if (resolved.country) markAutoLang(resolved.code, resolved.country);
-        setBootMsg(resolved.note);
+        setBootMsg(resolved.note || "语言已匹配");
+
+        // 先揭开页面，Safari 用户可立即点「进入主站」；翻译后台继续
+        currentLang = resolved.code;
+        langSelector.value = resolved.code;
+        pendingLang = resolved.code;
+        hideLangBoot();
+        clearTimeout(forceOpen);
+
+        initSafariGate();
+
         await applyLanguage(resolved.code, {
           fromIP: !isManualLang(),
           manual: isManualLang(),
-          note: resolved.note
+          note: resolved.note,
+          holdBoot: false
         });
       } catch (err) {
-        setLangStatus("语言初始化异常，暂显示中文");
+        setLangStatus("语言初始化异常，可继续浏览");
         hideLangBoot();
-      } finally {
-        // 语言就绪后再出 Safari 引导，保证弹窗文案也跟 IP 语言
         initSafariGate();
+      } finally {
+        clearTimeout(forceOpen);
+        hideLangBoot();
         if (currentLang && currentLang !== "zh-CN") {
-          setTimeout(function () { triggerGoogle(currentLang); }, 300);
+          keepTranslatingInBackground(currentLang);
         }
       }
     }
@@ -3271,11 +3300,12 @@
     }
 
     langSelector.addEventListener("change", (event) => {
-      showLangBoot();
-      setBootMsg("正在切换语言…");
+      // 手动切换不挡全屏，避免再次卡死
+      hideLangBoot();
       applyLanguage(event.target.value, {
         manual: true,
-        note: "手动切换（仅本次会话；下次仍按 IP）"
+        note: "手动切换（仅本次会话；下次仍按 IP）",
+        holdBoot: false
       });
     });
     document.getElementById("btnCz").addEventListener("click", () => vote("cz"));
