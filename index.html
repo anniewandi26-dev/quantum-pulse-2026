@@ -5,21 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
   <title>2026-2027 量子危机与加密大变局 | 深度专题</title>
-  <script>
-    // 尽早写入 googtrans，避免 Google 组件先按中文初始化导致「选择器马来文、正文华语」
-    (function () {
-      try {
-        var code = sessionStorage.getItem("qp_lang_code") || "";
-        if (!code || code === "zh-CN") return;
-        if (sessionStorage.getItem("qp_lang_manual") === "1") {
-          /* keep manual */
-        }
-        var mapped = code === "he" ? "iw" : code;
-        document.cookie = "googtrans=/auto/" + mapped + "; path=/";
-      } catch (e) { /* private mode */ }
-    })();
-  </script>
   <style>
+    html.qp-lang-booting #qp-lang-boot {
+      display: flex;
+    }
+    #qp-lang-boot {
+      display: none;
+      position: fixed; inset: 0; z-index: 100000;
+      align-items: center; justify-content: center;
+      background: rgba(2, 4, 10, 0.92);
+      color: #e2e8f0;
+      font-family: "Avenir Next", "Segoe UI", "PingFang SC", sans-serif;
+      text-align: center; padding: 24px;
+    }
+    #qp-lang-boot .qp-boot-card {
+      width: min(320px, 92vw);
+      padding: 18px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: rgba(8, 14, 28, 0.95);
+    }
+    #qp-lang-boot .qp-boot-title {
+      color: #67e8f9; font-size: 14px; font-weight: 800; margin-bottom: 8px;
+    }
+    #qp-lang-boot .qp-boot-msg {
+      font-size: 12px; color: #94a3b8; line-height: 1.45;
+    }
     :root {
       --bg-main: #050811;
       --bg-card: rgba(13, 19, 36, 0.92);
@@ -836,6 +847,12 @@
   </style>
 </head>
 <body>
+  <div id="qp-lang-boot" aria-live="polite">
+    <div class="qp-boot-card">
+      <div class="qp-boot-title notranslate">QUANTUM PULSE</div>
+      <div class="qp-boot-msg" id="qp-boot-msg">正在按 IP 匹配语言…</div>
+    </div>
+  </div>
   <!-- 开屏：外层电脑黑边，内层手机竖屏框 -->
   <div id="qp-entry-gate" class="qp-gate">
     <div class="qp-gate-phone">
@@ -2554,6 +2571,23 @@
       } catch (err) { /* private mode */ }
     }
 
+    let gtLoadPromise = null;
+    let langBootDone = false;
+
+    function setBootMsg(msg) {
+      const el = document.getElementById("qp-boot-msg");
+      if (el) el.textContent = msg || "";
+    }
+
+    function showLangBoot() {
+      document.documentElement.classList.add("qp-lang-booting");
+    }
+
+    function hideLangBoot() {
+      document.documentElement.classList.remove("qp-lang-booting");
+      langBootDone = true;
+    }
+
     function clearGoogTransCookie() {
       const host = location.hostname;
       const kill = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
@@ -2572,25 +2606,16 @@
 
     function setGoogTransCookie(code) {
       const mapped = GT_MAP[code] || code;
-      // /auto/xx 在 Translate Element 上更稳；只写一条，避免后写覆盖
       clearGoogTransCookie();
       document.cookie = "googtrans=/auto/" + mapped + "; path=/";
-    }
-
-    function googleIsActive() {
-      const gt = document.querySelector(".goog-te-combo");
-      return !!(gt && gt.value);
     }
 
     function pageLooksTranslated() {
       const html = document.documentElement;
       const body = document.body;
       if (!body) return false;
-      if (/translated-ltr|translated-rtl|translated/i.test(html.className + " " + body.className)) return true;
-      if (body.querySelector(".goog-te-spinner-pos, #goog-gt-tt, .skiptranslate iframe")) {
-        // widget mounted is not enough; require actual font wrappers or lang mismatch
-      }
-      if (body.querySelector('font[style*="vertical-align"], font font')) return true;
+      if (/translated-ltr|translated-rtl|\btranslated\b/i.test(html.className + " " + body.className)) return true;
+      if (body.querySelector("font font, font[style*='vertical-align']")) return true;
       return false;
     }
 
@@ -2607,139 +2632,193 @@
         evt.initEvent("change", true, true);
         gt.dispatchEvent(evt);
       }
-      try { gt.dispatchEvent(new Event("input", { bubbles: true })); } catch (err2) { /* ignore */ }
     }
 
-    function triggerGoogle(code, attempt) {
-      const token = langToken;
+    function selectGoogleLang(code) {
       const gt = document.querySelector(".goog-te-combo");
-      const mapped = GT_MAP[code] || code;
-      if (!gt) {
-        if (attempt < 50) {
-          setTimeout(() => {
-            if (token === langToken) triggerGoogle(code, attempt + 1);
-          }, 200);
-        } else if (token === langToken) {
-          setLangStatus("IP 语言已选 " + langLabel(code) + "，但 Google 翻译组件未加载。请关闭广告拦截后刷新。");
-        }
-        return;
-      }
-
-      // 等 options 就绪（有时 combo 先出现但还是空的）
-      if (!gt.options || gt.options.length < 2) {
-        if (attempt < 50) {
-          setTimeout(() => {
-            if (token === langToken) triggerGoogle(code, attempt + 1);
-          }, 200);
-        }
-        return;
-      }
-
+      if (!gt || !gt.options || gt.options.length < 2) return false;
+      const mapped = (GT_MAP[code] || code).toLowerCase();
       const opt = Array.from(gt.options).find((item) => {
         const v = (item.value || "").toLowerCase();
-        const m = mapped.toLowerCase();
-        return v === m || v === "zh-cn|" + m || v.endsWith("/" + m) || v.endsWith(m);
+        return v === mapped || v === "zh-cn|" + mapped || v.endsWith("/" + mapped) || v.endsWith(mapped);
       });
-      const nextValue = opt ? opt.value : mapped;
-
-      // 关键：即使值已经是目标语言，也必须再 fire 一次 change
-      // 否则会出现「选择器已是 Bahasa Melayu，正文仍是中文」
+      const nextValue = opt ? opt.value : (GT_MAP[code] || code);
       gt.value = nextValue;
       fireComboChange(gt);
-      if (gt.value !== nextValue) {
-        gt.value = nextValue;
-        fireComboChange(gt);
-      }
-
-      document.documentElement.lang = code;
-      if (token === langToken) {
-        const note = window.__qpLangNote || ("正在翻译为 " + langLabel(code) + "…");
-        setLangStatus(note);
-        setTimeout(() => {
-          if (token !== langToken) return;
-          if (!pageLooksTranslated()) {
-            // 再强制一次；仍失败则带 cookie 重载一次
-            fireComboChange(gt);
-            setTimeout(() => {
-              if (token !== langToken) return;
-              if (pageLooksTranslated()) {
-                setLangStatus("IP → " + langLabel(code) + " 已生效");
-                setTimeout(() => { if (langStatus.textContent.indexOf("已生效") !== -1) setLangStatus(""); }, 5000);
-                return;
-              }
-              let retried = "";
-              try { retried = sessionStorage.getItem("qp_gt_hard_reload") || ""; } catch (err) { retried = ""; }
-              if (retried !== code) {
-                try { sessionStorage.setItem("qp_gt_hard_reload", code); } catch (err2) { /* private */ }
-                setGoogTransCookie(code);
-                location.reload();
-                return;
-              }
-              setLangStatus("选择器已是 " + langLabel(code) + "，但正文翻译失败。请关广告拦截后强制刷新。");
-            }, 1200);
-          } else {
-            setLangStatus("IP → " + langLabel(code) + " 已生效");
-            setTimeout(() => { if (langStatus.textContent.indexOf("已生效") !== -1) setLangStatus(""); }, 5000);
-            try { sessionStorage.removeItem("qp_gt_hard_reload"); } catch (err3) { /* private */ }
-          }
-        }, 900);
-      }
+      return true;
     }
 
-    // opts.fromIP / opts.manual / opts.note control persistence + status
-    function applyLanguage(code, opts) {
+    function triggerGoogle(code) {
+      // 兼容旧调用：打开长文后再踢一次翻译
+      if (!code || code === "zh-CN") return;
+      selectGoogleLang(code);
+    }
+
+    function loadGoogleTranslate() {
+      if (window.google && window.google.translate && document.querySelector(".goog-te-combo")) {
+        return Promise.resolve();
+      }
+      if (gtLoadPromise) return gtLoadPromise;
+      gtLoadPromise = new Promise(function (resolve, reject) {
+        var settled = false;
+        function done(ok, err) {
+          if (settled) return;
+          settled = true;
+          if (ok) resolve();
+          else reject(err || new Error("gt fail"));
+        }
+        window.googleTranslateElementInit = function () {
+          try {
+            new google.translate.TranslateElement({
+              pageLanguage: "zh-CN",
+              autoDisplay: false,
+              includedLanguages: "zh-CN,zh-TW,en,ms,id,ja,ko,es,fr,de,ru,ar,pt,hi,th,vi,it,tr,nl,pl,uk,sv,no,da,fi,el,cs,ro,hu,iw,fa,bn,ur,tl,sw,zu"
+            }, "google_translate_element");
+            done(true);
+          } catch (err) {
+            done(false, err);
+          }
+        };
+        const s = document.createElement("script");
+        s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+        s.async = true;
+        s.onerror = function () { done(false, new Error("script error")); };
+        document.body.appendChild(s);
+        setTimeout(function () {
+          if (document.querySelector(".goog-te-combo")) done(true);
+          else done(false, new Error("timeout"));
+        }, 12000);
+      });
+      return gtLoadPromise;
+    }
+
+    function waitFor(fn, timeoutMs, stepMs) {
+      return new Promise(function (resolve) {
+        const start = Date.now();
+        (function tick() {
+          if (fn()) return resolve(true);
+          if (Date.now() - start >= timeoutMs) return resolve(false);
+          setTimeout(tick, stepMs || 150);
+        })();
+      });
+    }
+
+    async function ensureTranslated(code) {
+      if (!code || code === "zh-CN") return true;
+      setGoogTransCookie(code);
+      setBootMsg("正在加载 " + langLabel(code) + " 翻译…");
+      try {
+        await loadGoogleTranslate();
+      } catch (err) {
+        setLangStatus("翻译服务加载失败（可能被广告拦截）。选择器已是 " + langLabel(code) + "，正文暂为中文。");
+        return false;
+      }
+      const comboReady = await waitFor(function () {
+        const gt = document.querySelector(".goog-te-combo");
+        return !!(gt && gt.options && gt.options.length > 1);
+      }, 10000, 120);
+      if (!comboReady) {
+        setLangStatus("翻译组件未就绪。请关闭广告拦截后刷新。");
+        return false;
+      }
+
+      for (let i = 0; i < 8; i++) {
+        selectGoogleLang(code);
+        const ok = await waitFor(pageLooksTranslated, 900, 120);
+        if (ok) return true;
+      }
+      // 最后再试一次
+      selectGoogleLang(code);
+      return await waitFor(pageLooksTranslated, 2000, 150);
+    }
+
+    // opts.fromIP / opts.manual / opts.note — 不再狂刷 reload，避免语言来回跳
+    async function applyLanguage(code, opts) {
       opts = opts || {};
       if (!LANGUAGES_36.some((item) => item.code === code)) code = "zh-CN";
+      const token = ++langToken;
       currentLang = code;
       langSelector.value = code;
+      pendingLang = code;
+      document.documentElement.lang = code;
+      window.__qpLangNote = opts.note || "";
+
       if (opts.manual) markManualLang(code);
       else if (opts.fromIP) markAutoLang(code);
       else {
         try { localStorage.setItem("preferred_lang", code); } catch (err) { /* private mode */ }
       }
-      langToken += 1;
-      window.__qpLangNote = opts.note || "";
-      pendingLang = code;
 
       if (code === "zh-CN") {
-        const needsReset = Boolean(getGoogTransTarget()) || googleIsActive() || pageLooksTranslated();
+        const wasTranslated = pageLooksTranslated() || Boolean(getGoogTransTarget());
         clearGoogTransCookie();
-        try {
-          sessionStorage.removeItem("qp_gt_hard_reload");
-          sessionStorage.setItem("qp_lang_code", "zh-CN");
-        } catch (err) { /* private */ }
-        if (needsReset) {
+        try { sessionStorage.setItem("qp_lang_code", "zh-CN"); } catch (err) { /* private */ }
+        if (wasTranslated) {
+          // 只有回到中文才需要 reload 清掉 GT DOM
           location.reload();
           return;
         }
-        document.documentElement.lang = "zh-CN";
         updateVoteStats();
         setLangStatus(opts.note || "");
-        if (opts.note) setTimeout(() => { if (langStatus.textContent === opts.note) setLangStatus(""); }, 8000);
+        hideLangBoot();
         return;
       }
 
-      const mapped = GT_MAP[code] || code;
-      const currentTarget = getGoogTransTarget();
-      setGoogTransCookie(code);
       updateVoteStats();
+      setLangStatus(opts.note || ("切换为 " + langLabel(code) + "…"));
+      const ok = await ensureTranslated(code);
+      if (token !== langToken) return;
+      if (ok) {
+        setLangStatus((opts.note ? opts.note + " · " : "") + "正文已同步为 " + langLabel(code));
+        setTimeout(function () {
+          if (langStatus.textContent.indexOf("正文已同步") !== -1) setLangStatus("");
+        }, 6000);
+      } else {
+        setLangStatus("已选 " + langLabel(code) + "，但正文未翻成功。请关广告拦截后刷新。");
+      }
+      hideLangBoot();
+    }
 
-      // cookie 目标不对，或页面看起来还没翻译 → 先写 cookie 再 reload，让 GT 启动时就带上语言
-      const translated = pageLooksTranslated();
-      if (currentTarget !== mapped || !translated) {
-        let boot = "";
-        try { boot = sessionStorage.getItem("qp_gt_boot") || ""; } catch (err) { boot = ""; }
-        if (boot !== mapped + "|1") {
-          try { sessionStorage.setItem("qp_gt_boot", mapped + "|1"); } catch (err2) { /* private */ }
-          location.reload();
-          return;
+    async function resolveLangCode() {
+      try { localStorage.removeItem("lang_manual"); } catch (err) { /* private */ }
+      if (isManualLang()) {
+        let saved = "";
+        try { saved = sessionStorage.getItem("qp_lang_code") || localStorage.getItem("preferred_lang") || ""; } catch (err) { saved = ""; }
+        if (saved && LANGUAGES_36.some((item) => item.code === saved)) {
+          return { code: saved, country: "", note: "本次会话手动：" + langLabel(saved) };
         }
       }
+      setBootMsg("正在按 IP 识别地区…");
+      const country = await fetchCountryCode();
+      if (!country) {
+        const fallback = matchNavigatorLanguage();
+        return { code: fallback, country: "", note: "IP 失败，回退 " + langLabel(fallback) };
+      }
+      const matched = LANGUAGES_36.find((item) => item.countries.indexOf(country) !== -1);
+      const code = matched ? matched.code : "en";
+      return { code: code, country: country, note: "IP " + country + " → " + langLabel(code) };
+    }
 
-      setLangStatus(opts.note || ("正在翻译为 " + langLabel(code) + "…"));
-      triggerGoogle(code, 0);
-      setTimeout(() => { if (pendingLang === code) triggerGoogle(code, 0); }, 500);
-      setTimeout(() => { if (pendingLang === code) triggerGoogle(code, 0); }, 1500);
+    async function bootLanguage() {
+      showLangBoot();
+      setBootMsg("正在按 IP 匹配语言…");
+      try {
+        try {
+          sessionStorage.removeItem("qp_gt_boot");
+          sessionStorage.removeItem("qp_gt_hard_reload");
+        } catch (err0) { /* private */ }
+        const resolved = await resolveLangCode();
+        if (resolved.country) markAutoLang(resolved.code, resolved.country);
+        setBootMsg(resolved.note);
+        await applyLanguage(resolved.code, {
+          fromIP: !isManualLang(),
+          manual: isManualLang(),
+          note: resolved.note
+        });
+      } catch (err) {
+        setLangStatus("语言初始化异常，暂显示中文");
+        hideLangBoot();
+      }
     }
 
     function updateVoteStats() {
@@ -2797,7 +2876,8 @@
       readerScroll.scrollTop = 0;
       // 动态插入的长文需要再踢一次 Google 翻译
       if (currentLang && currentLang !== "zh-CN") {
-        setTimeout(function () { triggerGoogle(currentLang, 0); }, 200);
+        setTimeout(function () { triggerGoogle(currentLang); }, 200);
+        setTimeout(function () { triggerGoogle(currentLang); }, 800);
       }
     }
 
@@ -2922,75 +3002,13 @@
       });
     }
 
-    async function detectLanguageByIP() {
-      const tokenAtStart = langToken;
-
-      // 清掉历史 localStorage 手动锁，避免旧版本把 IP 永久挡住
-      try { localStorage.removeItem("lang_manual"); } catch (err) { /* private mode */ }
-
-      if (isManualLang()) {
-        let saved = "";
-        try { saved = sessionStorage.getItem("qp_lang_code") || localStorage.getItem("preferred_lang") || ""; } catch (err) { saved = ""; }
-        if (saved && LANGUAGES_36.some((item) => item.code === saved)) {
-          applyLanguage(saved, { note: "本次会话手动语言：" + langLabel(saved) + "（下次打开仍按 IP）" });
-          return;
-        }
-      }
-
-      setLangStatus("正在按 IP 识别语言…");
-      const country = await fetchCountryCode();
-      if (tokenAtStart !== langToken) return;
-
-      if (!country) {
-        const fallback = matchNavigatorLanguage();
-        applyLanguage(fallback, {
-          fromIP: false,
-          note: "IP 识别失败，临时回退：" + langLabel(fallback)
-        });
-        return;
-      }
-
-      const matched = LANGUAGES_36.find((item) => item.countries.indexOf(country) !== -1);
-      const code = matched ? matched.code : "en";
-      markAutoLang(code, country);
-      applyLanguage(code, {
-        fromIP: true,
-        note: "IP " + country + " → " + langLabel(code)
-      });
-    }
-
-    function googleTranslateElementInit() {
-      new google.translate.TranslateElement({
-        pageLanguage: "zh-CN",
-        autoDisplay: false,
-        includedLanguages: "zh-CN,zh-TW,en,ms,id,ja,ko,es,fr,de,ru,ar,pt,hi,th,vi,it,tr,nl,pl,uk,sv,no,da,fi,el,cs,ro,hu,iw,fa,bn,ur,tl,sw,zu"
-      }, "google_translate_element");
-
-      let resume = pendingLang;
-      if (!resume || resume === "zh-CN") {
-        const cookieLang = getGoogTransTarget();
-        if (cookieLang) {
-          const mapped = Object.keys(GT_MAP).find((key) => GT_MAP[key] === cookieLang) || cookieLang;
-          const hit = LANGUAGES_36.find((item) => item.code === mapped || item.code === cookieLang || (GT_MAP[item.code] || item.code) === cookieLang);
-          if (hit) resume = hit.code;
-        }
-      }
-      if (!resume || resume === "zh-CN") {
-        try { resume = sessionStorage.getItem("qp_lang_code") || ""; } catch (err) { resume = ""; }
-      }
-      if (resume && resume !== "zh-CN") {
-        pendingLang = resume;
-        currentLang = resume;
-        if (langSelector) langSelector.value = resume;
-        // 多次强制触发，解决 cookie 已是 ms 但正文未翻的情况
-        [80, 400, 1000, 2000, 3500].forEach(function (ms) {
-          setTimeout(function () { triggerGoogle(resume, 0); }, ms);
-        });
-      }
-    }
-
     langSelector.addEventListener("change", (event) => {
-      applyLanguage(event.target.value, { manual: true, note: "已手动切换（仅本次会话；下次打开按 IP）" });
+      showLangBoot();
+      setBootMsg("正在切换语言…");
+      applyLanguage(event.target.value, {
+        manual: true,
+        note: "手动切换（仅本次会话；下次仍按 IP）"
+      });
     });
     document.getElementById("btnCz").addEventListener("click", () => vote("cz"));
     document.getElementById("btnSun").addEventListener("click", () => vote("sun"));
@@ -3272,9 +3290,8 @@
     updateVoteStats();
     loadSpot();
     setInterval(loadSpot, 60000);
-    detectLanguageByIP();
-    window.googleTranslateElementInit = googleTranslateElementInit;
+    // 关键稳定链路：先 IP，再按需加载 Google 翻译，确认正文翻完再揭开遮罩（不再并行抢跑/狂刷 reload）
+    bootLanguage();
   </script>
-  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
