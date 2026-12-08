@@ -677,14 +677,25 @@
       text-shadow: 0 2px 18px rgba(0,0,0,0.55), 0 0 24px rgba(0, 240, 255, 0.18);
     }
     .qp-loader-box {
-      padding: 16px 14px 18px;
+      padding: 18px 16px 16px;
       border-radius: 16px;
-      background: linear-gradient(180deg, rgba(4, 12, 28, 0.45) 0%, rgba(4, 12, 28, 0.68) 100%);
-      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: linear-gradient(180deg, rgba(4, 12, 28, 0.55) 0%, rgba(4, 12, 28, 0.78) 100%);
+      border: 1px solid rgba(0, 240, 255, 0.32);
       box-shadow: 0 12px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
+    .qp-loader-kicker {
+      font-size: 9px; font-weight: 800; letter-spacing: 1.2px;
+      color: var(--neon-cyan); margin-bottom: 8px;
+    }
+    .qp-loader-pct {
+      font-size: 34px; font-weight: 800; line-height: 1;
+      color: #f8fafc; margin-bottom: 8px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      text-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+    }
+    .qp-loader-pct span { color: var(--neon-cyan); }
     .qp-slide-stack { width: 100%; position: relative; min-height: 5.8em; margin-bottom: 2px; }
     .qp-slide-item { display: none; width: 100%; }
     .qp-slide-item.active { display: block; }
@@ -725,30 +736,31 @@
     .qp-enter-btn:active { transform: scale(0.98); }
     .qp-hidden { display: none !important; }
     .qp-loader-box {
-      width: 100%; max-width: 290px; margin: auto;
+      width: 100%; max-width: 280px; margin: auto;
       text-align: center; position: relative; z-index: 2;
     }
-    .qp-spinner {
-      width: 28px; height: 28px; margin: 0 auto 10px;
-      border: 2px solid rgba(0, 240, 255, 0.15); border-top-color: var(--neon-cyan);
-      border-radius: 50%; animation: qp-spin 1s linear infinite;
-    }
-    @keyframes qp-spin { to { transform: rotate(360deg); } }
     .qp-loader-title {
-      font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--neon-cyan); line-height: 1.3;
+      font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #f8fafc; line-height: 1.3;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .qp-loader-status {
-      font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;
-      min-height: 2.8em; line-height: 1.4;
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+      font-size: 11px; color: #94a3b8; margin-bottom: 12px;
+      min-height: 1.4em; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .qp-progress-track {
-      width: 100%; max-width: 220px; height: 4px; margin: 0 auto 8px;
-      background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden;
+      width: 100%; max-width: 200px; height: 5px; margin: 0 auto 10px;
+      background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden;
     }
     .qp-progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--amber)); transition: width 0.1s linear; }
-    .qp-countdown { font-family: ui-monospace, monospace; font-size: 11px; color: #64748b; }
+    .qp-countdown {
+      display: inline-block;
+      font-family: ui-monospace, monospace; font-size: 11px; color: #67e8f9;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      background: rgba(0, 240, 255, 0.08);
+      letter-spacing: 0.3px;
+    }
 
     /* ===== Enrichment pack ===== */
     .qp-enrichment-pack { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
@@ -883,20 +895,20 @@
         </button>
       </div>
       <div id="qp-loader-box" class="qp-loader-box qp-hidden">
-        <div class="qp-spinner" aria-hidden="true"></div>
-        <h2 class="qp-loader-title">正在同步安全连接…</h2>
+        <div class="qp-loader-kicker notranslate">SPECIAL REPORT · 2026-2027</div>
+        <div class="qp-loader-pct notranslate"><span id="qp-load-pct">0</span>%</div>
+        <h2 class="qp-loader-title">正在打开深度专题</h2>
         <p id="qp-loader-status" class="qp-loader-status">
-          <span class="qp-status-step active">连接量子评估数据库…</span>
-          <span class="qp-status-step">拉取 ETF 流出明细…</span>
-          <span class="qp-status-step">比对历史清算模型…</span>
-          <span class="qp-status-step">加载专家圆桌纪要…</span>
-          <span class="qp-status-step">初始化地址风险引擎…</span>
-          <span class="notranslate"> [<span id="qp-load-pct">0</span>%]</span>
+          <span class="qp-status-step active">准备行情导读</span>
+          <span class="qp-status-step">装载暴跌四条线索</span>
+          <span class="qp-status-step">同步专家观点对照</span>
+          <span class="qp-status-step">整理主题与趋势路径</span>
+          <span class="qp-status-step">校准风控清单</span>
         </p>
         <div class="qp-progress-track">
           <div id="qp-progress-bar" class="qp-progress-bar"></div>
         </div>
-        <span id="qp-countdown" class="qp-countdown">预计剩余 <span id="qp-countdown-num" class="notranslate">10.0</span> 秒</span>
+        <span id="qp-countdown" class="qp-countdown notranslate">ETA <span id="qp-countdown-num">10.0</span>s</span>
       </div>
     </div>
   </div>
