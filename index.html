@@ -651,6 +651,9 @@
       text-align: center; position: relative; z-index: 2;
       display: flex; flex-direction: column; align-items: center;
     }
+    .qp-slide-stack { width: 100%; position: relative; min-height: 7.5em; margin-bottom: 4px; }
+    .qp-slide-item { display: none; width: 100%; }
+    .qp-slide-item.active { display: block; }
     .qp-ad-tag {
       color: var(--amber); font-weight: 700; font-size: 11px; letter-spacing: 0.8px;
       margin-bottom: 8px; max-width: 100%;
@@ -667,6 +670,8 @@
       max-width: 100%;
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
+    .qp-status-step { display: none; }
+    .qp-status-step.active { display: inline; }
     .qp-dots { display: flex; justify-content: center; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
     .qp-dot { width: 14px; height: 3px; background: rgba(255,255,255,0.22); border-radius: 2px; transition: 0.3s; }
     .qp-dot.active { background: var(--neon-cyan); width: 24px; }
@@ -742,6 +747,10 @@
       padding: 12px; border-radius: 8px; background: rgba(2, 6, 23, 0.75);
       border-left: 4px solid var(--neon-cyan); line-height: 1.55; font-size: 13px; color: var(--text-secondary);
     }
+    .qp-risk-result[data-tone="red"] { border-left-color: #ef4444; }
+    .qp-risk-result[data-tone="amber"] { border-left-color: #f59e0b; }
+    .qp-risk-result[data-tone="green"] { border-left-color: #10b981; }
+    .qp-risk-panel strong { display: inline-block; margin-bottom: 4px; font-size: 1.02rem; color: var(--text-primary); }
     .qp-signals-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
     .qp-signal-item {
       background: rgba(2, 6, 23, 0.5); padding: 10px 12px; border-radius: 8px;
@@ -764,9 +773,59 @@
         <span id="qp-slide-counter" class="qp-counter">01 / 10</span>
       </div>
       <div id="qp-hero-content" class="qp-hero-content">
-        <p id="qp-ad-tag" class="qp-ad-tag">CRITICAL ALERT · 算力危机</p>
-        <h1 id="qp-ad-title" class="qp-ad-title">Google 量子门槛下修至 50 万 Qubits</h1>
-        <p id="qp-ad-desc" class="qp-ad-desc">椭圆曲线加密面临史上最大压力测试，超 25% 暴露公钥 BTC 遭重新定价。</p>
+        <!-- 全部文案写在 HTML 里，让 Google 翻译按 IP 语言整页翻译；JS 只切换显示，不再写入中文 -->
+        <div id="qp-slide-stack" class="qp-slide-stack">
+          <div class="qp-slide-item active" data-img="assets/ad-01.jpg" data-fallback="linear-gradient(135deg, #090d16 0%, #1e1b4b 100%)">
+            <p class="qp-ad-tag">01 · 算力临界点</p>
+            <h1 class="qp-ad-title">Google 量子评估门槛骤降至 &lt;500K Qubits</h1>
+            <p class="qp-ad-desc">Shor 算法优化点燃 Q-Day 恐慌，市场首次将密码学寿命纳入主流定价。</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-02.jpg" data-fallback="linear-gradient(135deg, #1a0b12 0%, #4c0519 100%)">
+            <p class="qp-ad-tag">02 · 流动性踩踏</p>
+            <h1 class="qp-ad-title">从 $12.6 万暴跌超 60%：$30 亿衍生品连环爆仓</h1>
+            <p class="qp-ad-desc">跌破 $59K 心理防线后，高杠杆多单触发机械式强平瀑布。</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-03.jpg" data-fallback="linear-gradient(135deg, #0c192c 0%, #1e3a8a 100%)">
+            <p class="qp-ad-tag">03 · 机构撤退</p>
+            <h1 class="qp-ad-title">美国现货 ETF 单月净流出 62 亿美元</h1>
+            <p class="qp-ad-desc">期现套利平仓与宏观避险共振，买盘缓冲垫瞬间抽离。</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-04.jpg" data-fallback="linear-gradient(135deg, #09151e 0%, #115e59 100%)">
+            <p class="qp-ad-tag">04 · 休眠巨鲸隐忧</p>
+            <h1 class="qp-ad-title">超 400 万枚公钥已暴露 BTC 面临尾部重估</h1>
+            <p class="qp-ad-desc">早期 P2PK 地址与 Satoshi 相关休眠币无法主动迁移成治理最大难题。</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-05.jpg" data-fallback="linear-gradient(135deg, #1c1917 0%, #78350f 100%)">
+            <p class="qp-ad-tag">05 · 巅峰激辩</p>
+            <h1 class="qp-ad-title">CZ 警告协调危机 vs 孙宇晨断言“至少安全三年”</h1>
+            <p class="qp-ad-desc">技术已有解，但去中心化社区能否在 Q-Day 前完成分叉？</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-06.jpg" data-fallback="linear-gradient(135deg, #0f172a 0%, #312e81 100%)">
+            <p class="qp-ad-tag">06 · 地址卫生指南</p>
+            <h1 class="qp-ad-title">Arthur Hayes：别轻易清仓，立刻升级你的地址</h1>
+            <p class="qp-ad-desc">告别旧款 Legacy 地址与地址复用，个人防御从今天开始。</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-07.jpg" data-fallback="linear-gradient(135deg, #042f2e 0%, #065f46 100%)">
+            <p class="qp-ad-tag">07 · 超级应用突围</p>
+            <h1 class="qp-ad-title">Telegram 10 亿月活 + AI Agent 重塑加密流量入口</h1>
+            <p class="qp-ad-desc">Durov 七大招打通预测市场与去中心化算力，分流传统公链资金。</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-08.jpg" data-fallback="linear-gradient(135deg, #172554 0%, #1d4ed8 100%)">
+            <p class="qp-ad-tag">08 · 美股安全确定性</p>
+            <h1 class="qp-ad-title">白宫与 NSA 强制推进 PQC 后量子迁移预算</h1>
+            <p class="qp-ad-desc">CrowdStrike、IBM 与量子基础设施成政策驱动下的稳健避风港。</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-09.jpg" data-fallback="linear-gradient(135deg, #2e1065 0%, #581c87 100%)">
+            <p class="qp-ad-tag">09 · 公链升级竞赛</p>
+            <h1 class="qp-ad-title">Zcash、NEAR、QRL 抢跑抗量子路线图</h1>
+            <p class="qp-ad-desc">谁能率先在主网证明可升级性，谁就能拿走下一轮叙事溢价。</p>
+          </div>
+          <div class="qp-slide-item" data-img="assets/ad-10.jpg" data-fallback="linear-gradient(135deg, #090d16 0%, #0f766e 100%)">
+            <p class="qp-ad-tag">10 · 实战风控手册</p>
+            <h1 class="qp-ad-title">三层仓位配置 + 12 项防爆仓自检清单</h1>
+            <p class="qp-ad-desc">在剧烈波动中活下来：核心仓、卫星仓与主题观察仓全解析。</p>
+          </div>
+        </div>
         <div id="qp-dots" class="qp-dots"></div>
         <button type="button" id="qp-enter-btn" class="qp-enter-btn">
           <span>进入主站 · 2026-2027</span>
@@ -778,11 +837,18 @@
       <div id="qp-loader-box" class="qp-loader-box qp-hidden">
         <div class="qp-spinner" aria-hidden="true"></div>
         <h2 class="qp-loader-title">正在建立抗量子安全连接...</h2>
-        <p id="qp-loader-status" class="qp-loader-status">正在校准链上休眠钱包暴露敞口数据 [10%]</p>
+        <p id="qp-loader-status" class="qp-loader-status">
+          <span class="qp-status-step active">正在连接量子安全评估数据库...</span>
+          <span class="qp-status-step">正在拉取现货 ETF 单月 62 亿美元流出明细...</span>
+          <span class="qp-status-step">正在比对 2021 / 2022 / 2026 历史清算瀑布模型...</span>
+          <span class="qp-status-step">正在加载 CZ、孙宇晨、Arthur Hayes 圆桌纪要...</span>
+          <span class="qp-status-step">正在初始化钱包地址量子风险自测引擎...</span>
+          <span class="notranslate"> [<span id="qp-load-pct">0</span>%]</span>
+        </p>
         <div class="qp-progress-track">
           <div id="qp-progress-bar" class="qp-progress-bar"></div>
         </div>
-        <span id="qp-countdown" class="qp-countdown">预计剩余 10.0 秒</span>
+        <span id="qp-countdown" class="qp-countdown">预计剩余 <span id="qp-countdown-num" class="notranslate">10.0</span> 秒</span>
       </div>
     </div>
   </div>
@@ -1132,7 +1198,24 @@
               </select>
             </div>
           </div>
-          <div id="qp-risk-result" class="qp-risk-result"></div>
+          <div id="qp-risk-result" class="qp-risk-result" data-tone="green">
+            <div class="qp-risk-panel" data-risk="segwit">
+              <strong>诊断评级：🟢 抗量子哈希保护中（当前最安全实践）</strong><br>
+              只要你从未从该 bc1q/3 开头地址对外转出过资金，你的公钥就被 SHA-256 与 RIPEMD-160 双重哈希隐藏，量子计算机极难反推。请继续保持“单次收款、不复用地址”的良好习惯！
+            </div>
+            <div class="qp-risk-panel qp-hidden" data-risk="high">
+              <strong>诊断评级：🔴 公钥已暴露（高优先级迁移）</strong><br>
+              你的地址公钥已永久记录在链上！一旦未来出现实用化量子计算攻击，此类地址将首当其冲。建议立即生成全新的原生隔离见证地址（bc1q）将资产一次性转移，并切勿复用旧地址。
+            </div>
+            <div class="qp-risk-panel qp-hidden" data-risk="taproot">
+              <strong>诊断评级：🟡 需关注协议升级（中低风险）</strong><br>
+              Taproot (bc1p) 在未花出前直接将调整后的公钥编码进地址中。虽然目前仍属安全窗口期，但建议密切关注比特币社区针对 Taproot 抗量子软分叉（BIP）的迁移工具发布。
+            </div>
+            <div class="qp-risk-panel qp-hidden" data-risk="cex">
+              <strong>诊断评级：🟡 托管依赖型（中等风险）</strong><br>
+              你的私钥由合规交易所或 ETF 托管机构管理，机构通常会统一完成底层抗量子热/冷钱包升级；但需警惕极端行情下的平台流动性限制。
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -2858,33 +2941,20 @@
       const addrReuse = document.getElementById("qp-addr-reuse");
       const resultBox = document.getElementById("qp-risk-result");
       if (!addrType || !addrReuse || !resultBox) return;
+      const panels = Array.from(resultBox.querySelectorAll(".qp-risk-panel"));
 
       function evaluateRisk() {
         const type = addrType.value;
         const reuse = addrReuse.value;
-        let level = "";
-        let color = "";
-        let advice = "";
-
-        if (type === "cex") {
-          level = "🟡 托管依赖型（中等风险）";
-          color = "#f59e0b";
-          advice = "你的私钥由合规交易所或 ETF 托管机构管理，机构通常会统一完成底层抗量子热/冷钱包升级；但需警惕极端行情下的平台流动性限制。";
-        } else if (type === "p2pk" || reuse === "yes") {
-          level = "🔴 公钥已暴露（高优先级迁移）";
-          color = "#ef4444";
-          advice = "你的地址公钥已永久记录在链上！一旦未来出现实用化量子计算攻击，此类地址将首当其冲。建议立即生成全新的原生隔离见证地址（bc1q）将资产一次性转移，并切勿复用旧地址。";
-        } else if (type === "taproot") {
-          level = "🟡 需关注协议升级（中低风险）";
-          color = "#f59e0b";
-          advice = "Taproot (bc1p) 在未花出前直接将调整后的公钥编码进地址中。虽然目前仍属安全窗口期，但建议密切关注比特币社区针对 Taproot 抗量子软分叉（BIP）的迁移工具发布。";
-        } else {
-          level = "🟢 抗量子哈希保护中（当前最安全实践）";
-          color = "#10b981";
-          advice = "只要你从未从该 bc1q/3 开头地址对外转出过资金，你的公钥就被 SHA-256 与 RIPEMD-160 双重哈希隐藏，量子计算机极难反推。请继续保持“单次收款、不复用地址”的良好习惯！";
-        }
-        resultBox.style.borderLeftColor = color;
-        resultBox.innerHTML = '<strong style="color:' + color + '; font-size:1.05rem;">诊断评级：' + level + "</strong><br>" + advice;
+        let key = "segwit";
+        let tone = "green";
+        if (type === "cex") { key = "cex"; tone = "amber"; }
+        else if (type === "p2pk" || reuse === "yes") { key = "high"; tone = "red"; }
+        else if (type === "taproot") { key = "taproot"; tone = "amber"; }
+        resultBox.setAttribute("data-tone", tone);
+        panels.forEach(function (panel) {
+          panel.classList.toggle("qp-hidden", panel.getAttribute("data-risk") !== key);
+        });
       }
 
       addrType.addEventListener("change", evaluateRisk);
@@ -2905,49 +2975,37 @@
 
       document.body.style.overflow = "hidden";
 
-      const slides = [
-        { img: "assets/ad-01.jpg", fallback: "linear-gradient(135deg, #090d16 0%, #1e1b4b 100%)", tag: "01 · 算力临界点", title: "Google 量子评估门槛骤降至 <500K Qubits", desc: "Shor 算法优化点燃 Q-Day 恐慌，市场首次将密码学寿命纳入主流定价。" },
-        { img: "assets/ad-02.jpg", fallback: "linear-gradient(135deg, #1a0b12 0%, #4c0519 100%)", tag: "02 · 流动性踩踏", title: "从 $12.6 万暴跌超 60%：$30 亿衍生品连环爆仓", desc: "跌破 $59K 心理防线后，高杠杆多单触发机械式强平瀑布。" },
-        { img: "assets/ad-03.jpg", fallback: "linear-gradient(135deg, #0c192c 0%, #1e3a8a 100%)", tag: "03 · 机构撤退", title: "美国现货 ETF 单月净流出 62 亿美元", desc: "期现套利平仓与宏观避险共振，买盘缓冲垫瞬间抽离。" },
-        { img: "assets/ad-04.jpg", fallback: "linear-gradient(135deg, #09151e 0%, #115e59 100%)", tag: "04 · 休眠巨鲸隐忧", title: "超 400 万枚公钥已暴露 BTC 面临尾部重估", desc: "早期 P2PK 地址与 Satoshi 相关休眠币无法主动迁移成治理最大难题。" },
-        { img: "assets/ad-05.jpg", fallback: "linear-gradient(135deg, #1c1917 0%, #78350f 100%)", tag: "05 · 巅峰激辩", title: "CZ 警告协调危机 vs 孙宇晨断言“至少安全三年”", desc: "技术已有解，但去中心化社区能否在 Q-Day 前完成分叉？" },
-        { img: "assets/ad-06.jpg", fallback: "linear-gradient(135deg, #0f172a 0%, #312e81 100%)", tag: "06 · 地址卫生指南", title: "Arthur Hayes：别轻易清仓，立刻升级你的地址", desc: "告别旧款 Legacy 地址与地址复用，个人防御从今天开始。" },
-        { img: "assets/ad-07.jpg", fallback: "linear-gradient(135deg, #042f2e 0%, #065f46 100%)", tag: "07 · 超级应用突围", title: "Telegram 10 亿月活 + AI Agent 重塑加密流量入口", desc: "Durov 七大招打通预测市场与去中心化算力，分流传统公链资金。" },
-        { img: "assets/ad-08.jpg", fallback: "linear-gradient(135deg, #172554 0%, #1d4ed8 100%)", tag: "08 · 美股安全确定性", title: "白宫与 NSA 强制推进 PQC 后量子迁移预算", desc: "CrowdStrike、IBM 与量子基础设施成政策驱动下的稳健避风港。" },
-        { img: "assets/ad-09.jpg", fallback: "linear-gradient(135deg, #2e1065 0%, #581c87 100%)", tag: "09 · 公链升级竞赛", title: "Zcash、NEAR、QRL 抢跑抗量子路线图", desc: "谁能率先在主网证明可升级性，谁就能拿走下一轮叙事溢价。" },
-        { img: "assets/ad-10.jpg", fallback: "linear-gradient(135deg, #090d16 0%, #0f766e 100%)", tag: "10 · 实战风控手册", title: "三层仓位配置 + 12 项防爆仓自检清单", desc: "在剧烈波动中活下来：核心仓、卫星仓与主题观察仓全解析。" }
-      ];
-
-      let currentIndex = 0;
       const sliderEl = document.getElementById("qp-bg-slider");
-      const tagEl = document.getElementById("qp-ad-tag");
-      const titleEl = document.getElementById("qp-ad-title");
-      const descEl = document.getElementById("qp-ad-desc");
+      const slideItems = Array.from(document.querySelectorAll("#qp-slide-stack .qp-slide-item"));
       const counterEl = document.getElementById("qp-slide-counter");
       const dotsEl = document.getElementById("qp-dots");
       const enterBtn = document.getElementById("qp-enter-btn");
       const heroContent = document.getElementById("qp-hero-content");
       const loaderBox = document.getElementById("qp-loader-box");
       const progressBar = document.getElementById("qp-progress-bar");
-      const loaderStatus = document.getElementById("qp-loader-status");
-      const countdownEl = document.getElementById("qp-countdown");
+      const statusSteps = Array.from(document.querySelectorAll("#qp-loader-status .qp-status-step"));
+      const loadPctEl = document.getElementById("qp-load-pct");
+      const countdownNum = document.getElementById("qp-countdown-num");
+      let currentIndex = 0;
 
-      slides.forEach((_, idx) => {
+      slideItems.forEach(function (_, idx) {
         const dot = document.createElement("div");
         dot.className = "qp-dot" + (idx === 0 ? " active" : "");
         dotsEl.appendChild(dot);
       });
 
       function renderSlide(index) {
-        const item = slides[index];
+        const item = slideItems[index];
+        if (!item) return;
+        const img = item.getAttribute("data-img") || "";
+        const fallback = item.getAttribute("data-fallback") || "";
         const imgLoader = new Image();
-        imgLoader.onload = function () { sliderEl.style.backgroundImage = "url('" + item.img + "')"; };
-        imgLoader.onerror = function () { sliderEl.style.backgroundImage = item.fallback; };
-        imgLoader.src = item.img;
-        tagEl.textContent = item.tag;
-        titleEl.textContent = item.title;
-        descEl.textContent = item.desc;
-        counterEl.textContent = String(index + 1).padStart(2, "0") + " / 10";
+        imgLoader.onload = function () { sliderEl.style.backgroundImage = "url('" + img + "')"; };
+        imgLoader.onerror = function () { sliderEl.style.backgroundImage = fallback; };
+        imgLoader.src = img;
+        slideItems.forEach(function (node, i) { node.classList.toggle("active", i === index); });
+        // 只改数字，避免用中文 textContent 覆盖已翻译文案
+        counterEl.innerHTML = '<span class="notranslate">' + String(index + 1).padStart(2, "0") + "</span> / 10";
         Array.from(dotsEl.children).forEach(function (d, i) {
           d.classList.toggle("active", i === index);
         });
@@ -2955,17 +3013,9 @@
 
       renderSlide(0);
       const slideTimer = setInterval(function () {
-        currentIndex = (currentIndex + 1) % slides.length;
+        currentIndex = (currentIndex + 1) % slideItems.length;
         renderSlide(currentIndex);
       }, 2500);
-
-      const statusSteps = [
-        "正在连接量子安全评估数据库...",
-        "正在拉取现货 ETF 单月 62 亿美元流出明细...",
-        "正在比对 2021 / 2022 / 2026 历史清算瀑布模型...",
-        "正在加载 CZ、孙宇晨、Arthur Hayes 圆桌纪要...",
-        "正在初始化钱包地址量子风险自测引擎..."
-      ];
 
       enterBtn.addEventListener("click", function () {
         clearInterval(slideTimer);
@@ -2980,10 +3030,10 @@
           elapsed += intervalMs;
           const pct = Math.min(100, (elapsed / totalDuration) * 100);
           progressBar.style.width = pct + "%";
-          const remaining = Math.max(0, (totalDuration - elapsed) / 1000).toFixed(1);
-          countdownEl.textContent = "预计剩余 " + remaining + " 秒";
+          if (countdownNum) countdownNum.textContent = Math.max(0, (totalDuration - elapsed) / 1000).toFixed(1);
+          if (loadPctEl) loadPctEl.textContent = String(Math.floor(pct));
           const stepIdx = Math.min(statusSteps.length - 1, Math.floor((pct / 100) * statusSteps.length));
-          loaderStatus.textContent = statusSteps[stepIdx] + " [" + Math.floor(pct) + "%]";
+          statusSteps.forEach(function (node, i) { node.classList.toggle("active", i === stepIdx); });
 
           if (elapsed >= totalDuration) {
             clearInterval(loadTimer);
