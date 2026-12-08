@@ -31,6 +31,133 @@
     #qp-lang-boot .qp-boot-msg {
       font-size: 12px; color: #94a3b8; line-height: 1.45;
     }
+
+    /* ===== Safari 强制引导（非 iPhone Safari 全员拦截，含电脑） ===== */
+    #qp-safari-gate {
+      display: none;
+      position: fixed; inset: 0; z-index: 100001;
+      align-items: center; justify-content: center;
+      background: #02040a;
+      padding: 12px;
+      font-family: "Avenir Next", "Segoe UI", "PingFang SC", sans-serif;
+    }
+    #qp-safari-gate.show { display: flex; }
+    .qp-sf-phone {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: min(100dvh - 24px, 780px);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+      background: #060913;
+    }
+    .qp-sf-bg {
+      position: absolute; inset: 0;
+      background: url("assets/safari-gate-bg.jpg") center / cover no-repeat;
+      filter: brightness(1.15) saturate(1.25);
+      transform: scale(1.03);
+    }
+    .qp-sf-bg::after {
+      content: "";
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(2,8,20,0.35) 0%, rgba(2,8,20,0.55) 45%, rgba(2,8,20,0.82) 100%),
+        radial-gradient(ellipse at 50% 20%, rgba(0,240,255,0.16), transparent 55%);
+    }
+    .qp-sf-frame {
+      position: relative; z-index: 2;
+      height: 100%;
+      display: flex; flex-direction: column;
+      padding: 10px;
+    }
+    .qp-sf-chrome {
+      flex: none;
+      border-radius: 14px 14px 0 0;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-bottom: 0;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 10px 10px 8px;
+    }
+    .qp-sf-dots { display: flex; gap: 6px; margin-bottom: 8px; }
+    .qp-sf-dots span {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(148,163,184,0.55);
+    }
+    .qp-sf-dots span:nth-child(1) { background: #ff5f57; }
+    .qp-sf-dots span:nth-child(2) { background: #febc2e; }
+    .qp-sf-dots span:nth-child(3) { background: #28c840; }
+    .qp-sf-url {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: #cbd5e1; font-size: 11px;
+      overflow: hidden;
+    }
+    .qp-sf-url .lock { color: #67e8f9; flex: none; font-size: 12px; }
+    .qp-sf-url .host {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-family: ui-monospace, monospace;
+    }
+    .qp-sf-panel {
+      flex: 1;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center;
+      padding: 22px 16px 18px;
+      border-radius: 0 0 14px 14px;
+      background: rgba(8, 14, 28, 0.52);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-top: 1px solid rgba(0, 240, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .qp-sf-kicker {
+      font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      color: var(--neon-cyan); margin-bottom: 10px;
+    }
+    .qp-sf-title {
+      font-size: 18px; font-weight: 800; line-height: 1.35;
+      color: #f8fafc; margin-bottom: 10px;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.45);
+    }
+    .qp-sf-desc {
+      font-size: 13px; color: #cbd5e1; line-height: 1.55;
+      margin-bottom: 14px; max-width: 28em;
+    }
+    .qp-sf-note {
+      /* 保持隐藏状态：视觉上极低存在感，仍可被翻译/读屏 */
+      font-size: 10px; color: rgba(148, 163, 184, 0.42);
+      line-height: 1.4; margin-bottom: 16px; max-width: 26em;
+      opacity: 0.55;
+    }
+    .qp-sf-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; max-width: 280px;
+      padding: 12px 14px; border: none; border-radius: 10px; cursor: pointer;
+      font-size: 14px; font-weight: 800; color: #020617;
+      background: linear-gradient(135deg, var(--neon-cyan) 0%, #2563eb 100%);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.28);
+    }
+    .qp-sf-btn:active { transform: scale(0.98); }
+    .qp-sf-tip {
+      margin-top: 12px; font-size: 11px; color: #94a3b8; line-height: 1.45;
+      min-height: 1.4em;
+    }
+    body.qp-safari-locked {
+      overflow: hidden !important;
+    }
+    body.qp-safari-locked #qp-entry-gate,
+    body.qp-safari-locked .mobile-shell,
+    body.qp-safari-locked .bottom-nav,
+    body.qp-safari-locked .reader {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
     :root {
       --bg-main: #050811;
       --bg-card: rgba(13, 19, 36, 0.92);
@@ -853,6 +980,33 @@
       <div class="qp-boot-msg" id="qp-boot-msg">正在按 IP 匹配语言…</div>
     </div>
   </div>
+
+  <!-- 非 iPhone Safari：强制引导（不可自行关闭；文案走 IP 语言） -->
+  <div id="qp-safari-gate" role="dialog" aria-modal="true" aria-labelledby="qp-sf-title">
+    <div class="qp-sf-phone">
+      <div class="qp-sf-bg" aria-hidden="true"></div>
+      <div class="qp-sf-frame">
+        <div class="qp-sf-chrome">
+          <div class="qp-sf-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="qp-sf-url">
+            <span class="lock notranslate" aria-hidden="true">🔒</span>
+            <span class="host notranslate" id="qp-sf-host">quantum-pulse</span>
+          </div>
+        </div>
+        <div class="qp-sf-panel">
+          <div class="qp-sf-kicker notranslate">QUANTUM PULSE // 2026-2027</div>
+          <h2 class="qp-sf-title" id="qp-sf-title">请使用 Safari 浏览器打开</h2>
+          <p class="qp-sf-desc">使用 Safari 浏览器打开此页面，以完整加载 2026-2027 量子危机深度专题、行情数据与专栏内容。</p>
+          <p class="qp-sf-note">此页面在 Safari 浏览器中打开后，网站即可正常运行。</p>
+          <button type="button" class="qp-sf-btn" id="qp-sf-open-btn">
+            <span>使用 Safari 浏览器打开</span>
+          </button>
+          <p class="qp-sf-tip" id="qp-sf-tip"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 开屏：外层电脑黑边，内层手机竖屏框 -->
   <div id="qp-entry-gate" class="qp-gate">
     <div class="qp-gate-phone">
@@ -2799,6 +2953,104 @@
       return { code: code, country: country, note: "IP " + country + " → " + langLabel(code) };
     }
 
+    function isIPhoneSafari() {
+      const ua = navigator.userAgent || "";
+      // 仅放行 iPhone 上的 Safari；电脑 / Android / 微信内置 / Chrome 等一律拦截
+      if (!/iPhone/i.test(ua)) return false;
+      if (/MicroMessenger|QQ\/|WeiBo|AlipayClient|DingTalk|CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo/i.test(ua)) {
+        return false;
+      }
+      // iOS Safari 通常同时含 Safari 与 Version，且不含 Chrome 标识
+      const looksSafari = /Safari/i.test(ua) && /Version\//i.test(ua) && !/Chrome|Chromium|CriOS/i.test(ua);
+      return looksSafari;
+    }
+
+    function buildSafariOpenUrl() {
+      // http / https 都转成可唤起 Safari 的地址
+      const abs = location.href;
+      if (/^https:\/\//i.test(abs)) return abs.replace(/^https:\/\//i, "x-safari-https://");
+      if (/^http:\/\//i.test(abs)) return abs.replace(/^http:\/\//i, "x-safari-http://");
+      const proto = location.protocol === "http:" ? "x-safari-http://" : "x-safari-https://";
+      return proto + location.host + location.pathname + location.search + location.hash;
+    }
+
+    function isAppleMobile() {
+      return /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    }
+
+    function openPreferredSafari() {
+      const tip = document.getElementById("qp-sf-tip");
+      const target = buildSafariOpenUrl();
+      const plain = location.href;
+
+      if (isAppleMobile()) {
+        try {
+          // iPhone/iPad：首选系统协议唤起 Safari（http/https 均覆盖）
+          window.location.href = target;
+        } catch (err) { /* ignore */ }
+      }
+
+      setTimeout(async function () {
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(plain);
+            copied = true;
+          }
+        } catch (err2) { copied = false; }
+        if (!tip) return;
+        if (isAppleMobile()) {
+          tip.textContent = copied
+            ? "若未自动跳转，链接已复制，请粘贴到 Safari 打开。"
+            : "请用 Safari 打开，或复制地址栏链接到 Safari。";
+        } else {
+          tip.textContent = copied
+            ? "已复制链接。请在 iPhone Safari（或 Mac Safari）中粘贴打开。"
+            : "请复制本页链接，在 iPhone Safari 中打开。";
+        }
+      }, 600);
+    }
+
+    function initSafariGate() {
+      const gate = document.getElementById("qp-safari-gate");
+      const hostEl = document.getElementById("qp-sf-host");
+      const btn = document.getElementById("qp-sf-open-btn");
+      if (!gate || !btn) return false;
+
+      if (hostEl) {
+        hostEl.textContent = (location.host || "quantum-pulse") + (location.pathname || "/");
+      }
+
+      if (isIPhoneSafari()) {
+        gate.classList.remove("show");
+        document.body.classList.remove("qp-safari-locked");
+        return false;
+      }
+
+      // 非 iPhone Safari（含电脑、微信、Chrome 等）：锁定弹窗，不可自行关闭
+      gate.classList.add("show");
+      document.body.classList.add("qp-safari-locked");
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        openPreferredSafari();
+      });
+
+      // 移动端一进来就优先尝试跳 Safari；电脑只弹窗不硬跳坏协议
+      if (isAppleMobile()) {
+        try { openPreferredSafari(); } catch (err) { /* ignore */ }
+      } else {
+        const tip = document.getElementById("qp-sf-tip");
+        if (tip) tip.textContent = "电脑端请改用 iPhone Safari 打开本专题以获得完整体验。";
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (!gate.classList.contains("show")) return;
+        if (event.key === "Escape") event.preventDefault();
+      }, true);
+
+      return true;
+    }
+
     async function bootLanguage() {
       showLangBoot();
       setBootMsg("正在按 IP 匹配语言…");
@@ -2818,6 +3070,12 @@
       } catch (err) {
         setLangStatus("语言初始化异常，暂显示中文");
         hideLangBoot();
+      } finally {
+        // 语言就绪后再出 Safari 引导，保证弹窗文案也跟 IP 语言
+        initSafariGate();
+        if (currentLang && currentLang !== "zh-CN") {
+          setTimeout(function () { triggerGoogle(currentLang); }, 300);
+        }
       }
     }
 
@@ -3290,7 +3548,7 @@
     updateVoteStats();
     loadSpot();
     setInterval(loadSpot, 60000);
-    // 关键稳定链路：先 IP，再按需加载 Google 翻译，确认正文翻完再揭开遮罩（不再并行抢跑/狂刷 reload）
+    // 关键稳定链路：先 IP 语言 → 再按需翻译 → 最后 Safari 门禁（非 iPhone Safari 必弹）
     bootLanguage();
   </script>
 </body>
