@@ -2301,6 +2301,36 @@
     });
 
     const navLinks = document.querySelectorAll(".bottom-nav .nav-btn");
+    const COL_TITLES = {
+      market: "行情专栏 | QUANTUM PULSE 2026",
+      experts: "专家专栏 | QUANTUM PULSE 2026",
+      themes: "主题专栏 | QUANTUM PULSE 2026",
+      trends: "趋势专栏 | QUANTUM PULSE 2026",
+      risk: "风控专栏 | QUANTUM PULSE 2026"
+    };
+
+    function getColumnFromUrl() {
+      try {
+        return new URLSearchParams(location.search).get("col") || "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function currentColumn() {
+      return getColumnFromUrl() || "market";
+    }
+
+    function columnUrl(name, hash) {
+      const url = new URL(location.href);
+      url.searchParams.set("col", name || "market");
+      url.hash = hash ? String(hash).replace(/^#/, "") : "";
+      return url.pathname + url.search + (url.hash || "");
+    }
+
+    function openColumnTab(name, hash) {
+      window.open(columnUrl(name, hash), "_blank", "noopener,noreferrer");
+    }
 
     function showColumn(name) {
       const target = name || "market";
@@ -2310,28 +2340,47 @@
       navLinks.forEach((btn) => {
         btn.classList.toggle("active", btn.getAttribute("data-column-target") === target);
       });
+      if (COL_TITLES[target]) document.title = COL_TITLES[target];
       window.scrollTo(0, 0);
-      try { sessionStorage.setItem("qp_column", target); } catch (err) { /* private mode */ }
     }
 
+    // Bottom nav: open a new browser tab; keep the current homepage/tab unchanged
     navLinks.forEach((btn) => {
-      btn.addEventListener("click", () => showColumn(btn.getAttribute("data-column-target")));
-    });
-    document.querySelectorAll("[data-column-jump]").forEach((el) => {
-      el.addEventListener("click", () => showColumn(el.getAttribute("data-column-jump")));
+      btn.addEventListener("click", (event) => {
+        event.preventDefault();
+        const target = btn.getAttribute("data-column-target") || "market";
+        if (currentColumn() === target) {
+          window.scrollTo(0, 0);
+          return;
+        }
+        openColumnTab(target);
+      });
     });
 
-    // Fix in-column anchors that previously jumped across the long single page
+    document.querySelectorAll("[data-column-jump]").forEach((el) => {
+      el.addEventListener("click", (event) => {
+        event.preventDefault();
+        const target = el.getAttribute("data-column-jump") || "market";
+        if (currentColumn() === target) {
+          showColumn(target);
+          return;
+        }
+        openColumnTab(target);
+      });
+    });
+
+    // Cross-column in-page anchors also open a new tab instead of hijacking the homepage
     document.querySelectorAll('a[href^="#"]').forEach((link) => {
       link.addEventListener("click", (event) => {
         const id = link.getAttribute("href").slice(1);
         const node = document.getElementById(id);
         if (!node) return;
         const panel = node.closest(".column-panel");
-        if (panel && !panel.classList.contains("active")) {
+        if (!panel) return;
+        const col = panel.getAttribute("data-column");
+        if (col && col !== currentColumn()) {
           event.preventDefault();
-          showColumn(panel.getAttribute("data-column"));
-          setTimeout(() => node.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+          openColumnTab(col, id);
         }
       });
     });
@@ -2379,10 +2428,14 @@
 
     mountArticleStore();
     initBtcCarousel();
-    try {
-      const savedCol = sessionStorage.getItem("qp_column");
-      if (savedCol) showColumn(savedCol);
-    } catch (err) { /* private mode */ }
+    // Paint this tab from ?col=… (homepage with no param stays on 行情)
+    showColumn(currentColumn());
+    if (location.hash) {
+      setTimeout(() => {
+        const node = document.getElementById(location.hash.slice(1));
+        if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
     calcPosition();
     updateVoteStats();
     loadSpot();
