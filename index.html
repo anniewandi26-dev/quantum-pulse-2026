@@ -23,17 +23,11 @@
     html { scroll-behavior: smooth; }
 
     body {
-      background-color: var(--bg-main);
+      background-color: #02040a;
       color: var(--text-primary);
       font-family: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", serif;
       line-height: 1.7;
       overflow-x: clip;
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(0, 240, 255, 0.07) 0%, transparent 42%),
-        radial-gradient(circle at 88% 24%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
-        linear-gradient(rgba(0, 240, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
       padding-bottom: calc(108px + env(safe-area-inset-bottom));
     }
 
@@ -123,7 +117,29 @@
       font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     }
 
-    .mobile-shell { max-width: 480px; margin: 0 auto; position: relative; min-height: 100vh; }
+    /* 整站强制手机栏：电脑打开也是竖屏手机版 */
+    .mobile-shell {
+      max-width: 430px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(0, 240, 255, 0.07) 0%, transparent 42%),
+        radial-gradient(circle at 88% 24%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 18px 60px rgba(0,0,0,0.55);
+    }
+    @media (min-width: 480px) {
+      .mobile-shell {
+        min-height: 100vh;
+        border-left: 1px solid rgba(0, 240, 255, 0.12);
+        border-right: 1px solid rgba(0, 240, 255, 0.12);
+      }
+    }
 
     .top-bar {
       position: sticky; top: 0; z-index: 100;
@@ -446,7 +462,7 @@
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 480px;
+      width: 100%; max-width: 430px;
       background: rgba(5, 8, 17, 0.97); backdrop-filter: blur(14px);
       border-top: 1px solid rgba(0, 240, 255, 0.22);
       display: grid;
@@ -493,7 +509,7 @@
     }
     .reader.open { display: flex; }
     .reader-sheet {
-      width: 100%; max-width: 480px; max-height: 92vh;
+      width: 100%; max-width: 430px; max-height: 92vh;
       background: #070b16; border-radius: 18px 18px 0 0;
       border: 1px solid rgba(0, 240, 255, 0.22);
       overflow: hidden; display: flex; flex-direction: column;
@@ -584,97 +600,103 @@
       html { scroll-behavior: auto; }
     }
 
-    /* ===== Entry gate (开屏门户 · 手机优先) ===== */
+    /* ===== Entry gate：外层黑边 + 内层手机框 ===== */
     .qp-gate {
       position: fixed; inset: 0; z-index: 9999;
-      background: #060913; color: var(--text-primary);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+      background: #02040a;
+      display: flex; align-items: stretch; justify-content: center;
       font-family: "Avenir Next", "Segoe UI", "PingFang SC", sans-serif;
       transition: opacity 0.8s ease, visibility 0.8s ease;
       overflow: hidden;
     }
     .qp-gate.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .qp-gate-phone {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 100dvh;
+      background: #060913;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 20px 80px rgba(0,0,0,0.65);
+    }
     .qp-bg-slider {
-      position: absolute; inset: 0; z-index: -2;
+      position: absolute; inset: 0; z-index: 0;
       background-size: cover; background-position: center;
       transition: background-image 0.8s ease-in-out, transform 2.5s linear;
       transform: scale(1.02);
     }
     .qp-bg-overlay {
-      position: absolute; inset: 0; z-index: -1;
-      background: radial-gradient(circle at 50% 42%, rgba(6,9,19,0.45) 0%, rgba(6,9,19,0.88) 68%, rgba(6,9,19,0.96) 100%);
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(6,9,19,0.55) 0%, rgba(6,9,19,0.72) 38%, rgba(6,9,19,0.94) 100%);
     }
     .qp-gate-header {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      position: relative; z-index: 1; flex: none;
+      position: relative; z-index: 2; flex: none;
     }
     .qp-badge {
       border: 1px solid rgba(0, 240, 255, 0.4); background: rgba(0, 240, 255, 0.1);
-      color: var(--neon-cyan); padding: 0.22rem 0.55rem; border-radius: 999px;
-      font-size: 0.58rem; letter-spacing: 0.4px; font-weight: 700;
-      max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--neon-cyan); padding: 0.25rem 0.6rem; border-radius: 999px;
+      font-size: 10px; letter-spacing: 0.35px; font-weight: 700;
+      max-width: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .qp-counter { font-family: ui-monospace, monospace; color: var(--text-secondary); font-size: 0.72rem; flex: none; }
+    .qp-counter { font-family: ui-monospace, monospace; color: var(--text-secondary); font-size: 12px; flex: none; }
     .qp-hero-content {
-      max-width: 420px; width: 100%; margin: auto 0 auto;
-      text-align: center; position: relative; z-index: 1; padding: 0 2px;
+      width: 100%; margin: auto 0;
+      text-align: center; position: relative; z-index: 2;
       display: flex; flex-direction: column; align-items: center;
     }
     .qp-ad-tag {
-      color: var(--amber); font-weight: 700; font-size: 0.68rem; letter-spacing: 1px;
-      margin-bottom: 0.4rem; max-width: 100%;
+      color: var(--amber); font-weight: 700; font-size: 11px; letter-spacing: 0.8px;
+      margin-bottom: 8px; max-width: 100%;
       display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
     }
     .qp-ad-title {
-      font-size: clamp(1.05rem, 4.6vw, 1.55rem); font-weight: 800; line-height: 1.28;
-      margin-bottom: 0.45rem; font-family: Georgia, "Songti SC", serif;
+      font-size: 22px; font-weight: 800; line-height: 1.28;
+      margin-bottom: 8px; font-family: Georgia, "Songti SC", serif;
       max-width: 100%;
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
     .qp-ad-desc {
-      color: #cbd5e1; font-size: 0.78rem; line-height: 1.45; margin-bottom: 0.85rem;
-      max-width: 34em;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      color: #cbd5e1; font-size: 13px; line-height: 1.5; margin-bottom: 14px;
+      max-width: 100%;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .qp-dots { display: flex; justify-content: center; gap: 0.28rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+    .qp-dots { display: flex; justify-content: center; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
     .qp-dot { width: 14px; height: 3px; background: rgba(255,255,255,0.22); border-radius: 2px; transition: 0.3s; }
     .qp-dot.active { background: var(--neon-cyan); width: 24px; }
     .qp-enter-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       background: linear-gradient(135deg, var(--neon-cyan) 0%, #2563eb 100%);
-      color: #020617; font-weight: 800; font-size: 0.82rem; line-height: 1.25;
-      padding: 0.72rem 0.9rem; border: none; border-radius: 10px; cursor: pointer;
+      color: #020617; font-weight: 800; font-size: 14px; line-height: 1.25;
+      padding: 12px 14px; border: none; border-radius: 10px; cursor: pointer;
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.28); transition: transform 0.2s, box-shadow 0.2s;
-      width: 100%; max-width: 280px;
+      width: 100%;
     }
     .qp-enter-btn span {
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
       text-align: center;
     }
     .qp-enter-btn svg { flex: none; width: 16px; height: 16px; }
-    .qp-enter-btn:hover { transform: translateY(-1px); box-shadow: 0 0 28px rgba(0, 240, 255, 0.45); }
+    .qp-enter-btn:active { transform: scale(0.98); }
     .qp-hidden { display: none !important; }
-    .qp-loader-box { max-width: 360px; margin: auto; text-align: center; width: 100%; position: relative; z-index: 1; padding: 0 4px; }
+    .qp-loader-box { width: 100%; margin: auto 0; text-align: center; position: relative; z-index: 2; }
     .qp-spinner {
-      width: 40px; height: 40px; margin: 0 auto 0.9rem;
+      width: 40px; height: 40px; margin: 0 auto 12px;
       border: 3px solid rgba(0, 240, 255, 0.15); border-top-color: var(--neon-cyan);
       border-radius: 50%; animation: qp-spin 1s linear infinite;
     }
     @keyframes qp-spin { to { transform: rotate(360deg); } }
-    .qp-loader-title { font-size: 1rem; margin-bottom: 0.35rem; color: var(--neon-cyan); }
-    .qp-loader-status { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 1rem; min-height: 2.4em; line-height: 1.4; }
-    .qp-progress-track { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-bottom: 0.55rem; }
+    .qp-loader-title { font-size: 16px; margin-bottom: 6px; color: var(--neon-cyan); }
+    .qp-loader-status { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; min-height: 2.6em; line-height: 1.4; }
+    .qp-progress-track { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
     .qp-progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--amber)); transition: width 0.1s linear; }
-    .qp-countdown { font-family: ui-monospace, monospace; font-size: 0.72rem; color: #64748b; }
-
-    @media (min-width: 480px) {
-      .qp-gate { padding: 1.25rem 1.5rem calc(1.25rem + env(safe-area-inset-bottom)); }
-      .qp-ad-title { font-size: clamp(1.35rem, 3.2vw, 2rem); -webkit-line-clamp: 3; }
-      .qp-ad-desc { font-size: 0.92rem; -webkit-line-clamp: 3; }
-      .qp-enter-btn { font-size: 0.95rem; max-width: 320px; padding: 0.9rem 1.25rem; }
-      .qp-badge { font-size: 0.68rem; }
-    }
+    .qp-countdown { font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
 
     /* ===== Enrichment pack ===== */
     .qp-enrichment-pack { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
@@ -732,34 +754,36 @@
   </style>
 </head>
 <body>
-  <!-- 开屏广告轮播 + 10 秒 Loading -->
+  <!-- 开屏：外层电脑黑边，内层手机竖屏框 -->
   <div id="qp-entry-gate" class="qp-gate">
-    <div id="qp-bg-slider" class="qp-bg-slider"></div>
-    <div class="qp-bg-overlay"></div>
-    <div class="qp-gate-header">
-      <span class="qp-badge notranslate">QUANTUM PULSE // 2026-2027</span>
-      <span id="qp-slide-counter" class="qp-counter">01 / 10</span>
-    </div>
-    <div id="qp-hero-content" class="qp-hero-content">
-      <p id="qp-ad-tag" class="qp-ad-tag">CRITICAL ALERT · 算力危机</p>
-      <h1 id="qp-ad-title" class="qp-ad-title">Google 量子门槛下修至 50 万 Qubits</h1>
-      <p id="qp-ad-desc" class="qp-ad-desc">椭圆曲线加密面临史上最大压力测试，超 25% 暴露公钥 BTC 遭重新定价。</p>
-      <div id="qp-dots" class="qp-dots"></div>
-      <button type="button" id="qp-enter-btn" class="qp-enter-btn">
-        <span>进入主站 · 2026-2027</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M5 12h14M12 5l7 7-7 7"/>
-        </svg>
-      </button>
-    </div>
-    <div id="qp-loader-box" class="qp-loader-box qp-hidden">
-      <div class="qp-spinner" aria-hidden="true"></div>
-      <h2 class="qp-loader-title">正在建立抗量子安全连接...</h2>
-      <p id="qp-loader-status" class="qp-loader-status">正在校准链上休眠钱包暴露敞口数据 [10%]</p>
-      <div class="qp-progress-track">
-        <div id="qp-progress-bar" class="qp-progress-bar"></div>
+    <div class="qp-gate-phone">
+      <div id="qp-bg-slider" class="qp-bg-slider"></div>
+      <div class="qp-bg-overlay"></div>
+      <div class="qp-gate-header">
+        <span class="qp-badge notranslate">QUANTUM PULSE // 2026-2027</span>
+        <span id="qp-slide-counter" class="qp-counter">01 / 10</span>
       </div>
-      <span id="qp-countdown" class="qp-countdown">预计剩余 10.0 秒</span>
+      <div id="qp-hero-content" class="qp-hero-content">
+        <p id="qp-ad-tag" class="qp-ad-tag">CRITICAL ALERT · 算力危机</p>
+        <h1 id="qp-ad-title" class="qp-ad-title">Google 量子门槛下修至 50 万 Qubits</h1>
+        <p id="qp-ad-desc" class="qp-ad-desc">椭圆曲线加密面临史上最大压力测试，超 25% 暴露公钥 BTC 遭重新定价。</p>
+        <div id="qp-dots" class="qp-dots"></div>
+        <button type="button" id="qp-enter-btn" class="qp-enter-btn">
+          <span>进入主站 · 2026-2027</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+      <div id="qp-loader-box" class="qp-loader-box qp-hidden">
+        <div class="qp-spinner" aria-hidden="true"></div>
+        <h2 class="qp-loader-title">正在建立抗量子安全连接...</h2>
+        <p id="qp-loader-status" class="qp-loader-status">正在校准链上休眠钱包暴露敞口数据 [10%]</p>
+        <div class="qp-progress-track">
+          <div id="qp-progress-bar" class="qp-progress-bar"></div>
+        </div>
+        <span id="qp-countdown" class="qp-countdown">预计剩余 10.0 秒</span>
+      </div>
     </div>
   </div>
 
