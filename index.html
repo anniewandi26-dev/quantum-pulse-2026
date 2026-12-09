@@ -3622,7 +3622,7 @@
       function finish(resolved, opts) {
         if (finished) return;
         finished = true;
-        markAutoLang(resolved.code, resolved.country || "");
+        try { markAutoLang(resolved.code, resolved.country || ""); } catch (errMark) { /* ignore */ }
         commitResolvedLang(resolved, opts || {});
       }
 
@@ -3635,6 +3635,12 @@
       var forced = queryLangOverride();
       if (forced) {
         finish({ code: forced, country: "", note: "URL → " + langLabel(forced), source: "URL" }, {});
+        return;
+      }
+
+      // 本地单文件 HTML（file://）无法可靠读 IP：立刻英语放行，避免卡在 Detecting IP
+      if (location.protocol === "file:") {
+        finish({ code: "en", country: "", note: "Local file → English", source: "FILE" }, {});
         return;
       }
 
