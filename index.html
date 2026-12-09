@@ -5,6 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
   <title>2026-2027 量子危机与加密大变局 | 深度专题</title>
+  <script>
+    // 尽早按时区种子语言，避免首屏中文闪一下（MY → ms）
+    (function () {
+      try {
+        var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+        var lang = "";
+        if (tz === "Asia/Kuala_Lumpur" || tz === "Asia/Kuching") lang = "ms";
+        else if (tz === "Asia/Shanghai" || tz === "Asia/Chongqing" || tz === "Asia/Harbin" || tz === "Asia/Urumqi") lang = "zh-CN";
+        else if (tz === "Asia/Taipei") lang = "zh-TW";
+        else if (tz === "Asia/Singapore") lang = "en";
+        else if (tz === "Asia/Jakarta" || tz === "Asia/Makassar" || tz === "Asia/Jayapura") lang = "id";
+        if (lang) {
+          document.documentElement.lang = lang;
+          document.documentElement.setAttribute("data-qp-seed", lang);
+        }
+        // 作废把 SG 误判成中文的旧缓存
+        localStorage.removeItem("qp_ip_cache");
+        localStorage.removeItem("qp_ip_cache_v2");
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
   <style>
     html.qp-lang-booting #qp-lang-boot {
       display: flex;
@@ -2595,9 +2616,10 @@
     };
 
     const LANGUAGES_36 = [
-      { code: "zh-CN", countries: ["CN", "SG"] },
+      // SG 不能映射中文：马来西亚流量常被 geo 误判成新加坡，会把整站锁成中文
+      { code: "zh-CN", countries: ["CN"] },
       { code: "zh-TW", countries: ["TW", "HK", "MO"] },
-      { code: "en", countries: ["US", "GB", "AU", "CA", "NZ", "IE"] },
+      { code: "en", countries: ["US", "GB", "AU", "CA", "NZ", "IE", "SG"] },
       { code: "ms", countries: ["MY", "BN"] },
       { code: "id", countries: ["ID"] },
       { code: "ja", countries: ["JP"] },
@@ -2966,15 +2988,31 @@
       return matched ? matched.code : "en";
     }
 
+    function reconcileCountry(ipCountry, tzCountry) {
+      // 马来西亚时区优先：IP 误判 SG/CN 时不能翻成中文
+      if (tzCountry === "MY") return "MY";
+      if (tzCountry === "BN") return "BN";
+      if (ipCountry === "MY" || ipCountry === "BN") return ipCountry;
+      if (ipCountry) return ipCountry;
+      return tzCountry || "";
+    }
+
+    var IP_CACHE_KEY = "qp_ip_cache_v3";
     var IP_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
     function readIpCache() {
       try {
-        var raw = localStorage.getItem("qp_ip_cache");
+        // 清掉旧版错误缓存（曾把 SG→中文 锁 24h）
+        localStorage.removeItem("qp_ip_cache");
+        localStorage.removeItem("qp_ip_cache_v2");
+        var raw = localStorage.getItem(IP_CACHE_KEY);
         if (!raw) return null;
         var data = JSON.parse(raw);
-        if (!data || !data.country || !data.ts) return null;
+        if (!data || !data.country || !data.code || !data.ts) return null;
         if (Date.now() - data.ts > IP_CACHE_TTL_MS) return null;
+        // 废掉历史错误：SG/CN 缓存成中文
+        if (data.code === "zh-CN" && data.country !== "CN") return null;
+        if (data.country === "SG" && data.code === "zh-CN") return null;
         return data;
       } catch (err) {
         return null;
@@ -2983,7 +3021,7 @@
 
     function writeIpCache(country, code) {
       try {
-        localStorage.setItem("qp_ip_cache", JSON.stringify({
+        localStorage.setItem(IP_CACHE_KEY, JSON.stringify({
           country: country || "",
           code: code || "",
           ts: Date.now()
@@ -2991,8 +3029,21 @@
       } catch (err) { /* private */ }
     }
 
+    function queryLangOverride() {
+      try {
+        var q = new URLSearchParams(location.search).get("lang");
+        if (q && LANGUAGES_36.some(function (item) { return item.code === q; })) return q;
+      } catch (err) { /* ignore */ }
+      return "";
+    }
+
     function instantLangGuess() {
-      // 0 网络：缓存 → 时区 → 浏览器，保证开屏立刻有稳定语言
+      // 0 网络：URL → 手动 → 时区(MY优先) → 缓存 → 浏览器
+      var forced = queryLangOverride();
+      if (forced) {
+        return { code: forced, country: "", note: "URL → " + langLabel(forced), cached: true };
+      }
+
       try {
         if (isManualLang()) {
           var manual = sessionStorage.getItem("qp_lang_code") || "";
@@ -3001,6 +3052,21 @@
           }
         }
       } catch (err0) { /* private */ }
+
+      var tzCountry = guessCountryFromTimezone();
+      // 马来西亚时区：直接 ms，无视错误中文缓存
+      if (tzCountry === "MY" || tzCountry === "BN") {
+        var lockCode = countryToLang(tzCountry);
+        writeIpCache(tzCountry, lockCode);
+        try { localStorage.removeItem("preferred_lang"); } catch (err1) { /* private */ }
+        return {
+          code: lockCode,
+          country: tzCountry,
+          note: "时区 " + tzCountry + " → " + langLabel(lockCode),
+          cached: false,
+          locked: true
+        };
+      }
 
       var cached = readIpCache();
       if (cached && cached.code && LANGUAGES_36.some(function (item) { return item.code === cached.code; })) {
@@ -3012,7 +3078,6 @@
         };
       }
 
-      var tzCountry = guessCountryFromTimezone();
       if (tzCountry) {
         var tzCode = countryToLang(tzCountry);
         return {
@@ -3028,15 +3093,23 @@
     }
 
     async function refineLangByIp(seed) {
-      // 后台校正：最多等 1.6s，失败就保留 seed（稳定优先）
-      var country = await Promise.race([
+      if (seed && seed.locked) return seed;
+      // 后台校正：最多等 1.6s；与时区冲突时以马来西亚时区为准
+      var ipCountry = await Promise.race([
         fetchCountryCode(),
         new Promise(function (resolve) { setTimeout(function () { resolve(""); }, 1600); })
       ]);
+      var tzCountry = guessCountryFromTimezone() || (seed && seed.country) || "";
+      var country = reconcileCountry(ipCountry, tzCountry);
       if (!country) return seed;
       var code = countryToLang(country);
       writeIpCache(country, code);
-      return { code: code, country: country, note: "IP " + country + " → " + langLabel(code), cached: false };
+      return {
+        code: code,
+        country: country,
+        note: (ipCountry ? "IP " + ipCountry : "时区 " + tzCountry) + " → " + langLabel(code),
+        cached: false
+      };
     }
 
     function isIPhoneSafari() {
@@ -3526,15 +3599,19 @@
     }
 
     async function bootLanguage() {
-      // 1) 瞬时本地语言（缓存/时区）→ 立刻放行，不再卡 3～4 秒遮罩
+      // 1) 瞬时本地语言 → 立刻写开屏（不依赖 GT）
       var seed = instantLangGuess();
       currentLang = seed.code;
-      langSelector.value = seed.code;
+      try { langSelector.value = seed.code; } catch (errSel) { /* ignore */ }
       pendingLang = seed.code;
       document.documentElement.lang = seed.code;
+      document.documentElement.setAttribute("data-qp-lang", seed.code);
       applyIpLanguageUI(seed.code);
       hideLangBoot();
       initSafariGate();
+      // 再写一次，防止其它初始化把文案冲回中文
+      setTimeout(function () { applyIpLanguageUI(currentLang); }, 0);
+      setTimeout(function () { applyIpLanguageUI(currentLang); }, 400);
 
       try {
         sessionStorage.removeItem("qp_gt_boot");
@@ -3542,19 +3619,26 @@
         sessionStorage.removeItem("qp_gt_reload");
       } catch (err0) { /* private */ }
 
+      // URL ?lang= 或马来西亚时区锁定：不再被错误 IP 改回中文
+      if (queryLangOverride() || seed.locked) {
+        markAutoLang(seed.code, seed.country || "");
+        applyLanguage(seed.code, { fromIP: true, note: seed.note, holdBoot: false });
+        return;
+      }
+
       if (isManualLang()) {
         applyLanguage(seed.code, { manual: true, note: seed.note, holdBoot: false });
         return;
       }
 
-      // 24h 缓存命中：不再打 IP，语言稳定且不卡
+      // 24h 有效缓存：跳过网络
       if (seed.cached) {
         markAutoLang(seed.code, seed.country || "");
         applyLanguage(seed.code, { fromIP: true, note: seed.note, holdBoot: false });
         return;
       }
 
-      // 2) 首次/无缓存：后台 IP 短校正；失败则保留 seed
+      // 2) IP 短校正；MY 时区/IP 优先，禁止 SG→中文
       try {
         var resolved = await refineLangByIp(seed);
         if (resolved.country) {
@@ -3565,13 +3649,12 @@
           if (seed.country) writeIpCache(seed.country, seed.code);
         }
 
-        if (resolved.code !== currentLang) {
-          currentLang = resolved.code;
-          langSelector.value = resolved.code;
-          pendingLang = resolved.code;
-          document.documentElement.lang = resolved.code;
-          applyIpLanguageUI(resolved.code);
-        }
+        currentLang = resolved.code;
+        try { langSelector.value = resolved.code; } catch (errSel2) { /* ignore */ }
+        pendingLang = resolved.code;
+        document.documentElement.lang = resolved.code;
+        document.documentElement.setAttribute("data-qp-lang", resolved.code);
+        applyIpLanguageUI(resolved.code);
 
         applyLanguage(resolved.code, {
           fromIP: true,
@@ -3700,12 +3783,20 @@
     }
 
     function matchNavigatorLanguage() {
-      const navLang = (navigator.language || "zh-CN").toLowerCase();
-      const exact = LANGUAGES_36.find((item) => item.code.toLowerCase() === navLang);
-      if (exact) return exact.code;
-      if (navLang.startsWith("zh")) return navLang.includes("tw") || navLang.includes("hk") || navLang.includes("hant") ? "zh-TW" : "zh-CN";
-      const byPrefix = LANGUAGES_36.find((item) => navLang.startsWith(item.code.toLowerCase().split("-")[0]));
-      return byPrefix ? byPrefix.code : "en";
+      const list = (navigator.languages && navigator.languages.length
+        ? Array.from(navigator.languages)
+        : [navigator.language || "en"]).map(function (item) { return String(item || "").toLowerCase(); });
+      // 系统语言列表里有马来语时优先，避免中文系统把 MY 用户锁成中文
+      if (list.some(function (l) { return l === "ms" || l.indexOf("ms-") === 0; })) return "ms";
+      for (var i = 0; i < list.length; i++) {
+        var navLang = list[i];
+        const exact = LANGUAGES_36.find((item) => item.code.toLowerCase() === navLang);
+        if (exact) return exact.code;
+        if (navLang.startsWith("zh")) return navLang.includes("tw") || navLang.includes("hk") || navLang.includes("hant") ? "zh-TW" : "zh-CN";
+        const byPrefix = LANGUAGES_36.find((item) => navLang.startsWith(item.code.toLowerCase().split("-")[0]));
+        if (byPrefix) return byPrefix.code;
+      }
+      return "en";
     }
 
     function normalizeCountry(raw) {
@@ -3714,22 +3805,27 @@
     }
 
     async function fetchCountryCode() {
-      // 只打 3 个快接口，谁先回有效国家码用谁；减少手机端并发卡顿
+      // 4 个快接口竞速；马来西亚识别优先稳，不再用会把 SG 当中文的逻辑
       const tasks = [
         async () => {
-          const res = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(1800), cache: "no-store" });
+          const res = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(2000), cache: "no-store" });
           if (!res.ok) throw new Error("bad");
           const data = await res.json();
           return normalizeCountry(data.country);
         },
         async () => {
-          const res = await fetch("https://get.geojs.io/v1/ip/country.json", { signal: AbortSignal.timeout(1800), cache: "no-store" });
+          const res = await fetch("https://whatismycountry.com/country", { signal: AbortSignal.timeout(2000), cache: "no-store" });
+          if (!res.ok) throw new Error("bad");
+          return normalizeCountry(await res.text());
+        },
+        async () => {
+          const res = await fetch("https://get.geojs.io/v1/ip/country.json", { signal: AbortSignal.timeout(2000), cache: "no-store" });
           if (!res.ok) throw new Error("bad");
           const data = await res.json();
           return normalizeCountry(data.country);
         },
         async () => {
-          const res = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(1800), cache: "no-store" });
+          const res = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(2000), cache: "no-store" });
           if (!res.ok) throw new Error("bad");
           const data = await res.json();
           if (data && data.success === false) throw new Error("bad");
