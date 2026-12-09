@@ -2731,7 +2731,29 @@
     function setGoogTransCookie(code) {
       const mapped = GT_MAP[code] || code;
       clearGoogTransCookie();
-      document.cookie = "googtrans=/auto/" + mapped + "; path=/";
+      // Safari 对 /zh-CN/目标 更稳；同时写一份 /auto/ 兜底
+      document.cookie = "googtrans=/zh-CN/" + mapped + "; path=/";
+      try {
+        document.cookie = "googtrans=/zh-CN/" + mapped + "; path=/; SameSite=Lax";
+      } catch (err) { /* ignore */ }
+    }
+
+    function maybeReloadForGoogleTranslate(code) {
+      if (!code || code === "zh-CN") return false;
+      try {
+        if (sessionStorage.getItem("qp_gt_reload") === code) return false;
+        if (pageLooksTranslated()) {
+          sessionStorage.setItem("qp_gt_reload", code);
+          return false;
+        }
+        setGoogTransCookie(code);
+        sessionStorage.setItem("qp_gt_reload", code);
+        sessionStorage.setItem("qp_lang_code", code);
+        location.reload();
+        return true;
+      } catch (err) {
+        return false;
+      }
     }
 
     function pageLooksTranslated() {
@@ -2883,27 +2905,30 @@
       if (code === "zh-CN") {
         const wasTranslated = pageLooksTranslated() || Boolean(getGoogTransTarget());
         clearGoogTransCookie();
-        try { sessionStorage.setItem("qp_lang_code", "zh-CN"); } catch (err) { /* private */ }
+        try {
+          sessionStorage.setItem("qp_lang_code", "zh-CN");
+          sessionStorage.removeItem("qp_gt_reload");
+        } catch (err) { /* private */ }
         if (wasTranslated) {
           location.reload();
           return;
         }
         updateVoteStats();
-        applySafariI18n(code);
+        applyIpLanguageUI(code);
         setLangStatus(opts.note || "");
         hideLangBoot();
         return;
       }
 
       updateVoteStats();
-      applySafariI18n(code);
+      applyIpLanguageUI(code);
       setLangStatus(opts.note || ("切换为 " + langLabel(code)));
-      // 先放行页面，翻译在短窗口内尽力完成，其余后台继续
+      // 先放行开屏（本地文案已按 IP），再尝试 cookie 重载让正文 GT 生效
       if (!opts.holdBoot) hideLangBoot();
+      if (!opts.skipReload && maybeReloadForGoogleTranslate(code)) return;
       const ok = await ensureTranslated(code);
       if (token !== langToken) return;
-      // GT 可能误伤弹层：再写回 IP/所选语言文案
-      applySafariI18n(code);
+      applyIpLanguageUI(code);
       if (ok) {
         setLangStatus((opts.note ? opts.note + " · " : "") + langLabel(code));
         setTimeout(function () {
@@ -2916,6 +2941,56 @@
       hideLangBoot();
     }
 
+    function guessCountryFromTimezone() {
+      const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").trim();
+      const map = {
+        "Asia/Kuala_Lumpur": "MY",
+        "Asia/Kuching": "MY",
+        "Asia/Singapore": "SG",
+        "Asia/Jakarta": "ID",
+        "Asia/Pontianak": "ID",
+        "Asia/Makassar": "ID",
+        "Asia/Jayapura": "ID",
+        "Asia/Bangkok": "TH",
+        "Asia/Ho_Chi_Minh": "VN",
+        "Asia/Saigon": "VN",
+        "Asia/Tokyo": "JP",
+        "Asia/Seoul": "KR",
+        "Asia/Shanghai": "CN",
+        "Asia/Chongqing": "CN",
+        "Asia/Harbin": "CN",
+        "Asia/Urumqi": "CN",
+        "Asia/Hong_Kong": "HK",
+        "Asia/Macau": "MO",
+        "Asia/Taipei": "TW",
+        "Asia/Manila": "PH",
+        "Asia/Kolkata": "IN",
+        "Asia/Calcutta": "IN",
+        "Asia/Dubai": "AE",
+        "Asia/Riyadh": "SA",
+        "Australia/Sydney": "AU",
+        "Australia/Melbourne": "AU",
+        "Pacific/Auckland": "NZ",
+        "Europe/London": "GB",
+        "Europe/Paris": "FR",
+        "Europe/Berlin": "DE",
+        "Europe/Moscow": "RU",
+        "America/New_York": "US",
+        "America/Chicago": "US",
+        "America/Denver": "US",
+        "America/Los_Angeles": "US",
+        "America/Toronto": "CA",
+        "America/Sao_Paulo": "BR"
+      };
+      return map[tz] || "";
+    }
+
+    function countryToLang(country) {
+      if (!country) return "";
+      const matched = LANGUAGES_36.find((item) => item.countries.indexOf(country) !== -1);
+      return matched ? matched.code : "en";
+    }
+
     async function resolveLangCode() {
       try { localStorage.removeItem("lang_manual"); } catch (err) { /* private */ }
       if (isManualLang()) {
@@ -2926,22 +3001,22 @@
         }
       }
       setBootMsg("正在按 IP 识别地区…");
-      const country = await Promise.race([
+      let country = await Promise.race([
         fetchCountryCode(),
         new Promise(function (resolve) { setTimeout(function () { resolve(""); }, 3200); })
       ]);
+      let source = "IP";
       if (!country) {
-        let cached = "";
-        try { cached = sessionStorage.getItem("qp_lang_code") || localStorage.getItem("preferred_lang") || ""; } catch (err2) { cached = ""; }
-        if (cached && LANGUAGES_36.some((item) => item.code === cached)) {
-          return { code: cached, country: "", note: "IP 超时，沿用上次 " + langLabel(cached) };
-        }
-        const fallback = matchNavigatorLanguage();
-        return { code: fallback, country: "", note: "IP 超时，回退 " + langLabel(fallback) };
+        country = guessCountryFromTimezone();
+        source = "时区";
       }
-      const matched = LANGUAGES_36.find((item) => item.countries.indexOf(country) !== -1);
-      const code = matched ? matched.code : "en";
-      return { code: code, country: country, note: "IP " + country + " → " + langLabel(code) };
+      if (country) {
+        const code = countryToLang(country);
+        return { code: code, country: country, note: source + " " + country + " → " + langLabel(code) };
+      }
+      // 不要用上次错误的 zh-CN 锁死：优先浏览器语言
+      const fallback = matchNavigatorLanguage();
+      return { code: fallback, country: "", note: "IP/时区未识别，回退 " + langLabel(fallback) };
     }
 
     function isIPhoneSafari() {
@@ -3167,6 +3242,199 @@
       document.documentElement.lang = code || currentLang || "en";
     }
 
+    // 开屏轮播：按 IP 语言本地写入（Safari 上 Google 翻译经常不生效）
+    const GATE_I18N = {
+      "zh-CN": {
+        enter: "进入主站 · 2026-2027",
+        loaderTitle: "正在打开深度专题",
+        loaderSteps: ["准备行情导读", "装载暴跌四条线索", "同步专家观点对照", "整理主题与趋势路径", "校准风控清单"],
+        slides: [
+          { tag: "01 · 算力临界点", title: "Google 量子评估门槛骤降至 <500K Qubits", desc: "Shor 算法优化点燃 Q-Day 恐慌，市场首次将密码学寿命纳入主流定价。" },
+          { tag: "02 · 流动性踩踏", title: "从 $12.6 万暴跌超 60%：$30 亿衍生品连环爆仓", desc: "跌破 $59K 心理防线后，高杠杆多单触发机械式强平瀑布。" },
+          { tag: "03 · 机构撤退", title: "美国现货 ETF 单月净流出 62 亿美元", desc: "期现套利平仓与宏观避险共振，买盘缓冲垫瞬间抽离。" },
+          { tag: "04 · 休眠巨鲸隐忧", title: "超 400 万枚公钥已暴露 BTC 面临尾部重估", desc: "早期 P2PK 地址与 Satoshi 相关休眠币无法主动迁移成治理最大难题。" },
+          { tag: "05 · 巅峰激辩", title: "CZ 警告协调危机 vs 孙宇晨断言“至少安全三年”", desc: "技术已有解，但去中心化社区能否在 Q-Day 前完成分叉？" },
+          { tag: "06 · 地址卫生指南", title: "Arthur Hayes：别轻易清仓，立刻升级你的地址", desc: "告别旧款 Legacy 地址与地址复用，个人防御从今天开始。" },
+          { tag: "07 · 超级应用突围", title: "Telegram 10 亿月活 + AI Agent 重塑加密流量入口", desc: "Durov 七大招打通预测市场与去中心化算力，分流传统公链资金。" },
+          { tag: "08 · 美股安全确定性", title: "白宫与 NSA 强制推进 PQC 后量子迁移预算", desc: "CrowdStrike、IBM 与量子基础设施成政策驱动下的稳健避风港。" },
+          { tag: "09 · 公链升级竞赛", title: "Zcash、NEAR、QRL 抢跑抗量子路线图", desc: "谁能率先在主网证明可升级性，谁就能拿走下一轮叙事溢价。" },
+          { tag: "10 · 实战风控手册", title: "三层仓位配置 + 12 项防爆仓自检清单", desc: "在剧烈波动中活下来：核心仓、卫星仓与主题观察仓全解析。" }
+        ]
+      },
+      "zh-TW": {
+        enter: "進入主站 · 2026-2027",
+        loaderTitle: "正在開啟深度專題",
+        loaderSteps: ["準備行情導讀", "裝載暴跌四條線索", "同步專家觀點對照", "整理主題與趨勢路徑", "校準風控清單"],
+        slides: [
+          { tag: "01 · 算力臨界點", title: "Google 量子評估門檻驟降至 <500K Qubits", desc: "Shor 演算法優化點燃 Q-Day 恐慌，市場首次將密碼學壽命納入主流定價。" },
+          { tag: "02 · 流動性踩踏", title: "從 $12.6 萬暴跌超 60%：$30 億衍生品連環爆倉", desc: "跌破 $59K 心理防線後，高槓桿多單觸發機械式強平瀑布。" },
+          { tag: "03 · 機構撤退", title: "美國現貨 ETF 單月淨流出 62 億美元", desc: "期現套利平倉與宏觀避險共振，買盤緩衝墊瞬間抽離。" },
+          { tag: "04 · 休眠巨鯨隱憂", title: "超 400 萬枚公鑰已暴露 BTC 面臨尾部重估", desc: "早期 P2PK 地址與 Satoshi 相關休眠幣無法主動遷移成治理最大難題。" },
+          { tag: "05 · 巔峰激辯", title: "CZ 警告協調危機 vs 孫宇晨斷言「至少安全三年」", desc: "技術已有解，但去中心化社群能否在 Q-Day 前完成分叉？" },
+          { tag: "06 · 地址衛生指南", title: "Arthur Hayes：別輕易清倉，立刻升級你的地址", desc: "告別舊款 Legacy 地址與地址複用，個人防禦從今天開始。" },
+          { tag: "07 · 超級應用突圍", title: "Telegram 10 億月活 + AI Agent 重塑加密流量入口", desc: "Durov 七大招打通預測市場與去中心化算力，分流傳統公鏈資金。" },
+          { tag: "08 · 美股安全確定性", title: "白宮與 NSA 強制推進 PQC 後量子遷移預算", desc: "CrowdStrike、IBM 與量子基礎設施成政策驅動下的穩健避風港。" },
+          { tag: "09 · 公鏈升級競賽", title: "Zcash、NEAR、QRL 搶跑抗量子路線圖", desc: "誰能率先在主網證明可升級性，誰就能拿走下一輪敘事溢價。" },
+          { tag: "10 · 實戰風控手冊", title: "三層倉位配置 + 12 項防爆倉自檢清單", desc: "在劇烈波動中活下來：核心倉、衛星倉與主題觀察倉全解析。" }
+        ]
+      },
+      en: {
+        enter: "Enter site · 2026-2027",
+        loaderTitle: "Opening the deep-dive report",
+        loaderSteps: ["Preparing market brief", "Loading four crash drivers", "Syncing expert views", "Mapping themes & paths", "Calibrating risk checklist"],
+        slides: [
+          { tag: "01 · Compute tipping point", title: "Google’s quantum bar drops below 500K qubits", desc: "Shor optimizations ignite Q-Day fear as markets price cryptographic lifespan." },
+          { tag: "02 · Liquidity stampede", title: "From $126K, down >60%: $3B cascade liquidations", desc: "After $59K broke, leveraged longs triggered mechanical wipeouts." },
+          { tag: "03 · Institutions retreat", title: "US spot ETFs saw $6.2B net outflows in a month", desc: "Basis unwind met macro risk-off — the buy cushion vanished." },
+          { tag: "04 · Dormant whale risk", title: "4M+ exposed public keys leave BTC with a fat-tail repricing risk", desc: "Early P2PK and Satoshi-era coins can’t migrate on their own." },
+          { tag: "05 · Heavyweight debate", title: "CZ warns of coordination crisis vs Justin Sun’s “safe for 3 years”", desc: "Tech has answers — can a decentralized community fork before Q-Day?" },
+          { tag: "06 · Address hygiene", title: "Arthur Hayes: don’t dump — upgrade your addresses now", desc: "Leave legacy reuse behind. Personal defense starts today." },
+          { tag: "07 · Super-app breakout", title: "Telegram’s 1B MAU + AI agents reshape crypto traffic", desc: "Durov’s playbook links prediction markets and decentralized compute." },
+          { tag: "08 · Equity certainty", title: "White House & NSA push PQC migration budgets", desc: "CrowdStrike, IBM and quantum infra become policy-driven havens." },
+          { tag: "09 · Chain upgrade race", title: "Zcash, NEAR, QRL race quantum-resistant roadmaps", desc: "First to prove mainnet upgradability takes the next narrative premium." },
+          { tag: "10 · Risk playbook", title: "3-layer sizing + a 12-point anti-liquidation checklist", desc: "Survive the volatility: core, satellite, and theme observation sleeves." }
+        ]
+      },
+      ms: {
+        enter: "Masuk laman utama · 2026-2027",
+        loaderTitle: "Sedang membuka laporan mendalam",
+        loaderSteps: ["Sediakan ringkasan pasaran", "Muat empat punca kejatuhan", "Segerakkan pandangan pakar", "Susun tema & laluan tren", "Laraskan senarai risiko"],
+        slides: [
+          { tag: "01 · Ambang kuantum", title: "Ambang penilaian kuantum Google jatuh ke <500K qubit", desc: "Pengoptimuman Shor mencetus panik Q-Day; pasaran mula harga hayat kriptografi." },
+          { tag: "02 · Hentaman kecairan", title: "Dari $126K jatuh >60%: pembubaran derivatif $3B", desc: "Selepas $59K pecah, long berleveraj mencetus cascade paksa." },
+          { tag: "03 · Institusi undur", title: "ETF spot AS alir keluar bersih $6.2B dalam sebulan", desc: "Unwind basis + risk-off makro — kusyen beli hilang seketika." },
+          { tag: "04 · Risiko paus tidur", title: "4J+ kunci awam terdedah: BTC hadapi semula harga ekor gemuk", desc: "Alamat P2PK awal & syiling era Satoshi sukar migrasi sendiri." },
+          { tag: "05 · Debat puncak", title: "CZ amaran krisis koordinasi vs Justin Sun “selamat 3 tahun”", desc: "Teknologi ada jawapan — mampukah komuniti fork sebelum Q-Day?" },
+          { tag: "06 · Hygiene alamat", title: "Arthur Hayes: jangan panik jual — naik taraf alamat sekarang", desc: "Tinggalkan alamat Legacy & guna semula. Pertahanan peribadi bermula hari ini." },
+          { tag: "07 · Super-app", title: "Telegram 1B MAU + ejen AI bentuk semula trafik kripto", desc: "Taktik Durov hubungkan pasaran ramalan & kuasa kiraan terdesentralisasi." },
+          { tag: "08 · Kepastian ekuiti", title: "White House & NSA desak bajet migrasi PQC", desc: "CrowdStrike, IBM & infrastruktur kuantum jadi pelabuhan dasar." },
+          { tag: "09 · Perlumbaan naik taraf", title: "Zcash, NEAR, QRL kejar peta jalan anti-kuantum", desc: "Siapa buktikan naik taraf mainnet dulu, dia ambil premium naratif." },
+          { tag: "10 · Buku risiko", title: "3 lapisan saiz + 12 semakan anti-likuidasi", desc: "Bertahan volatiliti: teras, satelit, dan lengan pemerhatian tema." }
+        ]
+      },
+      id: {
+        enter: "Masuk situs utama · 2026-2027",
+        loaderTitle: "Membuka laporan mendalam",
+        loaderSteps: ["Siapkan ringkasan pasar", "Muat empat pemicu crash", "Sinkronkan pandangan ahli", "Susun tema & jalur tren", "Kalibrasi daftar risiko"],
+        slides: [
+          { tag: "01 · Ambang kuantum", title: "Ambang kuantum Google turun ke <500K qubit", desc: "Optimasi Shor memicu panik Q-Day; pasar mulai harga umur kriptografi." },
+          { tag: "02 · Panic likuiditas", title: "Dari $126K turun >60%: likuidasi derivatif $3B", desc: "Setelah $59K jebol, long berleveraj picu cascade paksa." },
+          { tag: "03 · Institusi mundur", title: "ETF spot AS outflow bersih $6.2B dalam sebulan", desc: "Unwind basis + risk-off makro — bantalan beli hilang." },
+          { tag: "04 · Paus tidur", title: "4jt+ kunci publik terpapar: BTC hadapi repricing ekor gemuk", desc: "Alamat P2PK awal & koin era Satoshi sulit migrasi sendiri." },
+          { tag: "05 · Debat puncak", title: "CZ peringatkan krisis koordinasi vs Justin Sun “aman 3 tahun”", desc: "Teknologi ada jawaban — bisakah komunitas fork sebelum Q-Day?" },
+          { tag: "06 · Higien alamat", title: "Arthur Hayes: jangan dump — upgrade alamat sekarang", desc: "Tinggalkan Legacy & reuse. Pertahanan pribadi mulai hari ini." },
+          { tag: "07 · Super-app", title: "Telegram 1B MAU + AI agent ubah trafik kripto", desc: "Playbook Durov hubungkan prediksi pasar & compute terdesentralisasi." },
+          { tag: "08 · Kepastian saham", title: "White House & NSA dorong anggaran migrasi PQC", desc: "CrowdStrike, IBM & infrastruktur kuantum jadi safe haven kebijakan." },
+          { tag: "09 · Balapan upgrade", title: "Zcash, NEAR, QRL kejar roadmap anti-kuantum", desc: "Siapa buktikan upgrade mainnet dulu, dia ambil premi narasi." },
+          { tag: "10 · Buku risiko", title: "3 lapisan posisi + 12 cek anti-likuidasi", desc: "Bertahan volatilitas: inti, satelit, dan lengan observasi tema." }
+        ]
+      },
+      ja: {
+        enter: "本編へ入る · 2026-2027",
+        loaderTitle: "深度レポートを開いています",
+        loaderSteps: ["相場ガイド準備", "暴落の4要因を読込", "専門家見解を同期", "テーマと経路を整理", "リスクリスト校正"],
+        slides: [
+          { tag: "01 · 計算臨界点", title: "Googleの量子評価閾値が50万qubit未満へ", desc: "Shor最適化がQ-Day恐慌を点燃。市場が暗号寿命を価格に織り込み始めた。" },
+          { tag: "02 · 流動性踏みつけ", title: "$12.6万から60%超下落：$30億の連鎖清算", desc: "$59K割れ後、高レバ買いが機械的な強制決済の滝を誘発。" },
+          { tag: "03 · 機関の撤退", title: "米現物ETFが単月で62億ドルの純流出", desc: "ベーシス解消とマクロ回避が共振し、買いのクッションが消失。" },
+          { tag: "04 · 休眠クジラ", title: "公開鍵400万超が露出、BTCはテール再評価リスク", desc: "初期P2PKとSatoshi関連コインは自ら移行できない。" },
+          { tag: "05 · 頂上討論", title: "CZは協調危機を警告、孫は「あと3年は安全」", desc: "技術はある。分散コミュニティはQ-Day前にフォークできるか。" },
+          { tag: "06 · アドレス衛生", title: "Arthur Hayes：安易に損切りせず、今すぐアドレス更新を", desc: "レガシーと使い回しを捨てよ。個人防衛は今日から。" },
+          { tag: "07 · スーパーアプリ", title: "Telegram 10億MAU＋AIエージェントが入口を再定義", desc: "Durovの施策が予測市場と分散計算をつなぐ。" },
+          { tag: "08 · 米株の確実性", title: "ホワイトハウスとNSAがPQC移行予算を推進", desc: "CrowdStrike、IBM、量子インフラが政策駆動の避難先に。" },
+          { tag: "09 · チェーン更新競争", title: "Zcash、NEAR、QRLが耐量子ロードマップを競う", desc: "メインネットで更新可能性を先に示せば次のナラティブを取る。" },
+          { tag: "10 · 実践リスク本", title: "3層ポジション＋清算回避12項目チェック", desc: "激しい変動を生き抜く：コア、サテライト、テーマ観察枠。" }
+        ]
+      },
+      ko: {
+        enter: "메인으로 입장 · 2026-2027",
+        loaderTitle: "심층 특집을 여는 중",
+        loaderSteps: ["시황 브리프 준비", "폭락 4요인 로드", "전문가 견해 동기화", "테마·경로 정리", "리스크 체크 보정"],
+        slides: [
+          { tag: "01 · 연산 임계점", title: "Google 양자 평가 문턱이 50만 큐비트 미만으로", desc: "Shor 최적화로 Q-Day 공포. 시장이 암호 수명을 가격에 반영." },
+          { tag: "02 · 유동성 패닉", title: "$12.6만에서 60% 이상 급락: $30억 연쇄 청산", desc: "$59K 붕괴 후 고레버리지 롱이 강제청산 폭포를 유발." },
+          { tag: "03 · 기관 철수", title: "미국 현물 ETF 한 달 순유출 $62억", desc: "베이시스 청산과 매크로 회피가 맞물려 매수 쿠션 소멸." },
+          { tag: "04 · 휴면 고래", title: "공개키 400만+ 노출, BTC 꼬리 재평가 위험", desc: "초기 P2PK·Satoshi 관련 코인은 스스로 이전 불가." },
+          { tag: "05 · 정상 토론", title: "CZ는 조율 위기 경고 vs 저스틴 선 “최소 3년 안전”", desc: "기술은 있다. Q-Day 전 포크가 가능할까." },
+          { tag: "06 · 주소 위생", title: "Arthur Hayes: 섣부른 청산 말고 지금 주소 업그레이드", desc: "레거시·재사용을 버려라. 개인 방어는 오늘부터." },
+          { tag: "07 · 슈퍼앱", title: "텔레그램 10억 MAU + AI 에이전트가 유입구 재편", desc: "Durov의 전략이 예측시장과 분산 연산을 연결." },
+          { tag: "08 · 미장 확실성", title: "백악관·NSA가 PQC 이전 예산 추진", desc: "CrowdStrike·IBM·양자 인프라가 정책 피난처." },
+          { tag: "09 · 체인 업그레이드", title: "Zcash·NEAR·QRL이 내성 양자 로드맵 경쟁", desc: "메인넷 업그레이드 가능성을 먼저 증명하면 내러티브 프리미엄." },
+          { tag: "10 · 실전 리스크", title: "3층 포지션 + 청산 방지 12항 체크", desc: "변동성 생존: 코어·위성·테마 관찰 슬리브." }
+        ]
+      },
+      th: {
+        enter: "เข้าสู่เว็บหลัก · 2026-2027",
+        loaderTitle: "กำลังเปิดรายงานเชิงลึก",
+        loaderSteps: ["เตรียมสรุปตลาด", "โหลด 4 สาเหตุการร่วง", "ซิงก์มุมมองผู้เชี่ยวชาญ", "จัดธีมและเส้นทาง", "ปรับเช็คลิสต์ความเสี่ยง"],
+        slides: [
+          { tag: "01 · จุดเปลี่ยนควอนตัม", title: "เกณฑ์ควอนตัมของ Google ลดเหลือ <500K คิวบิต", desc: "การปรับ Shor จุดชนวนความตื่นตระหนก Q-Day" },
+          { tag: "02 · วิกฤตสภาพคล่อง", title: "จาก $126K ร่วง >60%: ลิควิด $3B ลูกโซ่", desc: "หลัง $59K แตก เลเวอเรจลองถูกบังคับปิด" },
+          { tag: "03 · สถาบันถอน", title: "ETF สปอตสหรัฐไหลออกสุทธิ $6.2B ในเดือนเดียว", desc: "คลาย basis + risk-off — เบาะซื้อหายไป" },
+          { tag: "04 · วาฬหลับ", title: "คีย์สาธารณะ 4 ล้าน+ เปิดเผย ความเสี่ยงหางอ้วนของ BTC", desc: "ที่อยู่ P2PK ยุคแรกย้ายเองไม่ได้" },
+          { tag: "05 · โต้วาทีสุดยอด", title: "CZ เตือนวิกฤตประสาน vs Justin Sun “ปลอดภัย 3 ปี”", desc: "เทคโนโลยีมีคำตอบ — ชุมชนจะ fork ก่อน Q-Day ได้ไหม" },
+          { tag: "06 · สุขอนามัยที่อยู่", title: "Arthur Hayes: อย่าเททิ้ง — อัปเกรดที่อยู่ทันที", desc: "เลิก Legacy และการใช้ซ้ำ เริ่มป้องกันวันนี้" },
+          { tag: "07 · ซูเปอร์แอป", title: "Telegram 1B MAU + AI agent ปรับทางเข้าคริปโต", desc: "แผน Durov เชื่อมตลาดคาดการณ์กับคอมพิวเตอร์กระจายศูนย์" },
+          { tag: "08 · ความแน่นอนหุ้น", title: "ทำเนียบขาวและ NSA ผลักงบย้าย PQC", desc: "CrowdStrike IBM และโครงสร้างควอนตัมเป็นที่พักพิงเชิงนโยบาย" },
+          { tag: "09 · แข่งอัปเกรดเชน", title: "Zcash NEAR QRL แข่งโรดแมปต้านควอนตัม", desc: "ใครพิสูจน์อัปเกรดเมนเน็ตได้ก่อน ได้พรีเมียมเรื่องเล่า" },
+          { tag: "10 · คู่มือความเสี่ยง", title: "3 ชั้นพอร์ต + เช็คป้องกันลิควิด 12 ข้อ", desc: "รอดความผันผวน: แกน ดาวเทียม และสลีวสังเกตธีม" }
+        ]
+      },
+      vi: {
+        enter: "Vào trang chính · 2026-2027",
+        loaderTitle: "Đang mở chuyên đề sâu",
+        loaderSteps: ["Chuẩn bị tóm tắt thị trường", "Nạp bốn nguyên nhân sụp", "Đồng bộ quan điểm chuyên gia", "Sắp xếp chủ đề & lộ trình", "Hiệu chỉnh checklist rủi ro"],
+        slides: [
+          { tag: "01 · Ngưỡng lượng tử", title: "Ngưỡng đánh giá lượng tử Google xuống <500K qubit", desc: "Tối ưu Shor châm ngòi hoảng loạn Q-Day; thị trường định giá tuổi thọ mật mã." },
+          { tag: "02 · Hoảng loạn thanh khoản", title: "Từ $126K giảm >60%: thanh lý phái sinh $3B", desc: "Sau khi thủng $59K, long đòn bẩy kích hoạt chuỗi ép bán." },
+          { tag: "03 · Tổ chức rút", title: "ETF giao ngay Mỹ rút ròng $6.2B trong một tháng", desc: "Unwind basis + risk-off — đệm mua biến mất." },
+          { tag: "04 · Cá voi ngủ", title: "Hơn 4 triệu khóa công khai lộ: BTC đối mặt định giá lại đuôi", desc: "Địa chỉ P2PK sớm & coin thời Satoshi khó tự chuyển." },
+          { tag: "05 · Tranh luận đỉnh", title: "CZ cảnh báo khủng hoảng phối hợp vs Justin Sun “an toàn 3 năm”", desc: "Công nghệ có lời giải — cộng đồng fork trước Q-Day được không?" },
+          { tag: "06 · Vệ sinh địa chỉ", title: "Arthur Hayes: đừng dump — nâng cấp địa chỉ ngay", desc: "Bỏ Legacy & tái sử dụng. Phòng thủ cá nhân bắt đầu hôm nay." },
+          { tag: "07 · Super-app", title: "Telegram 1B MAU + AI agent định hình lại cửa vào crypto", desc: "Playbook của Durov nối thị trường dự đoán & compute phi tập trung." },
+          { tag: "08 · Chắc chắn cổ phiếu", title: "Nhà Trắng & NSA thúc ngân sách chuyển PQC", desc: "CrowdStrike, IBM & hạ tầng lượng tử thành nơi trú ẩn chính sách." },
+          { tag: "09 · Đua nâng cấp chain", title: "Zcash, NEAR, QRL chạy đua lộ trình kháng lượng tử", desc: "Ai chứng minh nâng cấp mainnet trước sẽ lấy premium câu chuyện." },
+          { tag: "10 · Sổ rủi ro", title: "3 lớp vị thế + 12 mục chống thanh lý", desc: "Sống sót biến động: lõi, vệ tinh và tay quan sát chủ đề." }
+        ]
+      }
+    };
+
+    function gatePack(code) {
+      return GATE_I18N[code] || GATE_I18N.en;
+    }
+
+    function applyGateI18n(code) {
+      const pack = gatePack(code || currentLang || "en");
+      const items = document.querySelectorAll("#qp-slide-stack .qp-slide-item");
+      items.forEach(function (item, idx) {
+        const slide = pack.slides[idx];
+        if (!slide) return;
+        const tag = item.querySelector(".qp-ad-tag");
+        const title = item.querySelector(".qp-ad-title");
+        const desc = item.querySelector(".qp-ad-desc");
+        if (tag) tag.textContent = slide.tag;
+        if (title) title.textContent = slide.title;
+        if (desc) desc.textContent = slide.desc;
+      });
+      const enterSpan = document.querySelector("#qp-enter-btn span");
+      if (enterSpan) enterSpan.textContent = pack.enter;
+      const loaderTitle = document.querySelector(".qp-loader-title");
+      if (loaderTitle) loaderTitle.textContent = pack.loaderTitle;
+      const steps = document.querySelectorAll("#qp-loader-status .qp-status-step");
+      steps.forEach(function (el, idx) {
+        if (pack.loaderSteps[idx]) el.textContent = pack.loaderSteps[idx];
+      });
+      const hero = document.getElementById("qp-hero-content");
+      const loader = document.getElementById("qp-loader-box");
+      if (hero) hero.classList.add("notranslate");
+      if (loader) loader.classList.add("notranslate");
+    }
+
+    function applyIpLanguageUI(code) {
+      applySafariI18n(code);
+      applyGateI18n(code);
+    }
+
     function openPreferredSafari() {
       const tip = document.getElementById("qp-sf-tip");
       const pack = safariPack(currentLang);
@@ -3240,10 +3508,12 @@
     async function bootLanguage() {
       showLangBoot();
       setBootMsg("正在按 IP 匹配语言…");
-      // 硬保险：最多 3.8 秒必须放行；放行前尽量用已解析语言写 Safari 弹窗
+      // 硬保险：最多 3.8 秒必须放行；放行前尽量用已解析语言写开屏
       const forceOpen = setTimeout(function () {
+        const fallback = currentLang || countryToLang(guessCountryFromTimezone()) || matchNavigatorLanguage();
+        currentLang = fallback;
+        applyIpLanguageUI(fallback);
         hideLangBoot();
-        applySafariI18n(currentLang || matchNavigatorLanguage());
         initSafariGate();
       }, 3800);
       try {
@@ -3252,16 +3522,26 @@
           sessionStorage.removeItem("qp_gt_hard_reload");
         } catch (err0) { /* private */ }
 
+        // 若上一轮已按 IP 写好 cookie 并刷新，先用会话语言立刻刷开屏，避免闪中文
+        try {
+          const warm = sessionStorage.getItem("qp_lang_code");
+          if (warm && LANGUAGES_36.some((item) => item.code === warm)) {
+            currentLang = warm;
+            langSelector.value = warm;
+            applyIpLanguageUI(warm);
+          }
+        } catch (errWarm) { /* private */ }
+
         const resolved = await resolveLangCode();
         if (resolved.country) markAutoLang(resolved.code, resolved.country);
+        else markAutoLang(resolved.code, "");
         setBootMsg(resolved.note || "语言已匹配");
 
-        // IP 语言先落到选择器 + Safari 弹窗，再后台 GT 翻主站
         currentLang = resolved.code;
         langSelector.value = resolved.code;
         pendingLang = resolved.code;
         document.documentElement.lang = resolved.code;
-        applySafariI18n(resolved.code);
+        applyIpLanguageUI(resolved.code);
         hideLangBoot();
         clearTimeout(forceOpen);
 
@@ -3273,12 +3553,11 @@
           note: resolved.note,
           holdBoot: false
         });
-        // 手动/GT 后再次同步 Safari 弹窗（防止被翻回中文或残留）
-        applySafariI18n(resolved.code);
+        applyIpLanguageUI(resolved.code);
       } catch (err) {
         setLangStatus("语言初始化异常，可继续浏览");
         hideLangBoot();
-        applySafariI18n(currentLang || matchNavigatorLanguage());
+        applyIpLanguageUI(currentLang || matchNavigatorLanguage());
         initSafariGate();
       } finally {
         clearTimeout(forceOpen);
@@ -3428,6 +3707,21 @@
           return normalizeCountry(data.country);
         },
         async () => {
+          const res = await fetch("https://whatismycountry.com/country", { signal: AbortSignal.timeout(5000), cache: "no-store" });
+          if (!res.ok) throw new Error("bad");
+          return normalizeCountry(await res.text());
+        },
+        async () => {
+          const res = await fetch("https://countries.dev/ip", { signal: AbortSignal.timeout(5000), cache: "no-store" });
+          if (!res.ok) throw new Error("bad");
+          const data = await res.json();
+          return normalizeCountry(
+            data.countryCode ||
+            data.country_code ||
+            (data.country && (data.country.alpha2Code || data.country.iso_code || data.country.code || data.country.iso2))
+          );
+        },
+        async () => {
           const res = await fetch("https://get.geojs.io/v1/ip/country.json", { signal: AbortSignal.timeout(5000), cache: "no-store" });
           if (!res.ok) throw new Error("bad");
           const data = await res.json();
@@ -3474,13 +3768,14 @@
       // 手动切换不挡全屏，避免再次卡死
       hideLangBoot();
       const next = event.target.value;
-      applySafariI18n(next);
+      try { sessionStorage.removeItem("qp_gt_reload"); } catch (err) { /* private */ }
+      applyIpLanguageUI(next);
       applyLanguage(next, {
         manual: true,
         note: "手动切换（仅本次会话；下次仍按 IP）",
         holdBoot: false
       }).then(function () {
-        applySafariI18n(next);
+        applyIpLanguageUI(next);
       });
     });
     document.getElementById("btnCz").addEventListener("click", () => vote("cz"));
