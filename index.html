@@ -69,11 +69,11 @@
         linear-gradient(180deg, rgba(2,8,20,0.2) 0%, rgba(2,8,20,0.15) 40%, rgba(2,8,20,0.55) 100%),
         radial-gradient(ellipse at 50% 35%, rgba(0,240,255,0.12), transparent 55%);
     }
-    /* 迷你 Safari 卡片：靠上居中，尽量小，露出背景 */
+    /* 迷你卡片：去掉地址栏，整体下移约 3cm */
     .qp-sf-phone {
       position: absolute;
       left: 50%;
-      top: 18%;
+      top: calc(18% + 3cm);
       transform: translateX(-50%);
       z-index: 2;
       width: min(268px, calc(100% - 36px));
@@ -86,38 +86,10 @@
       -webkit-backdrop-filter: blur(12px);
     }
     .qp-sf-frame { display: flex; flex-direction: column; padding: 0; }
-    .qp-sf-chrome {
-      flex: none;
-      background: rgba(15, 23, 42, 0.5);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding: 6px 7px 5px;
-    }
-    .qp-sf-dots { display: flex; gap: 4px; margin-bottom: 5px; }
-    .qp-sf-dots span {
-      width: 5px; height: 5px; border-radius: 50%;
-      background: rgba(148,163,184,0.55);
-    }
-    .qp-sf-dots span:nth-child(1) { background: #ff5f57; }
-    .qp-sf-dots span:nth-child(2) { background: #febc2e; }
-    .qp-sf-dots span:nth-child(3) { background: #28c840; }
-    .qp-sf-url {
-      display: flex; align-items: center; justify-content: center; gap: 4px;
-      background: rgba(2, 6, 23, 0.42);
-      border: 1px solid rgba(0, 240, 255, 0.2);
-      border-radius: 999px;
-      padding: 4px 8px;
-      color: #e2e8f0; font-size: 9px;
-      overflow: hidden;
-    }
-    .qp-sf-url .lock { color: #67e8f9; flex: none; font-size: 9px; }
-    .qp-sf-url .host {
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      font-weight: 700; letter-spacing: 0.2px; font-size: 9px;
-    }
     .qp-sf-panel {
       display: flex; flex-direction: column; align-items: center;
       text-align: center;
-      padding: 10px 10px 10px;
+      padding: 12px 10px 12px;
       background: rgba(8, 14, 28, 0.36);
     }
     .qp-sf-kicker {
@@ -990,13 +962,6 @@
       <div class="qp-sf-bg" aria-hidden="true"></div>
       <div class="qp-sf-phone">
         <div class="qp-sf-frame">
-          <div class="qp-sf-chrome">
-            <div class="qp-sf-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="qp-sf-url">
-              <span class="lock notranslate" aria-hidden="true">🔒</span>
-              <span class="host notranslate" id="qp-sf-host">quantum-pulse.app</span>
-            </div>
-          </div>
           <div class="qp-sf-panel">
             <div class="qp-sf-kicker notranslate">QUANTUM PULSE // 2026-2027</div>
             <h2 class="qp-sf-title" id="qp-sf-title">请使用 Safari 浏览器打开</h2>
@@ -3029,14 +2994,8 @@
 
     function initSafariGate() {
       const gate = document.getElementById("qp-safari-gate");
-      const hostEl = document.getElementById("qp-sf-host");
       const btn = document.getElementById("qp-sf-open-btn");
       if (!gate || !btn) return false;
-
-      if (hostEl) {
-        // 地址栏只展示品牌短名，不暴露冗长 github.io 路径
-        hostEl.textContent = "quantum-pulse.app";
-      }
 
       if (isIPhoneSafari()) {
         gate.classList.remove("show");
