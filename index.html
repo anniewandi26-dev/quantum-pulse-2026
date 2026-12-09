@@ -2738,24 +2738,6 @@
       } catch (err) { /* ignore */ }
     }
 
-    function maybeReloadForGoogleTranslate(code) {
-      if (!code || code === "zh-CN") return false;
-      try {
-        if (sessionStorage.getItem("qp_gt_reload") === code) return false;
-        if (pageLooksTranslated()) {
-          sessionStorage.setItem("qp_gt_reload", code);
-          return false;
-        }
-        setGoogTransCookie(code);
-        sessionStorage.setItem("qp_gt_reload", code);
-        sessionStorage.setItem("qp_lang_code", code);
-        location.reload();
-        return true;
-      } catch (err) {
-        return false;
-      }
-    }
-
     function pageLooksTranslated() {
       const html = document.documentElement;
       const body = document.body;
@@ -2828,12 +2810,13 @@
         const s = document.createElement("script");
         s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
         s.async = true;
+        s.defer = true;
         s.onerror = function () { done(false, new Error("script error")); };
         document.body.appendChild(s);
         setTimeout(function () {
           if (document.querySelector(".goog-te-combo")) done(true);
           else done(false, new Error("timeout"));
-        }, 2800);
+        }, 1800);
       });
       return gtLoadPromise;
     }
@@ -2844,52 +2827,57 @@
         (function tick() {
           if (fn()) return resolve(true);
           if (Date.now() - start >= timeoutMs) return resolve(false);
-          setTimeout(tick, stepMs || 120);
+          setTimeout(tick, stepMs || 160);
         })();
       });
     }
 
+    let gtKickTimer = null;
     function keepTranslatingInBackground(code) {
       if (!code || code === "zh-CN") return;
-      [400, 1200, 2500, 4500, 7000].forEach(function (ms) {
+      if (gtKickTimer) {
+        clearTimeout(gtKickTimer);
+        gtKickTimer = null;
+      }
+      // 只轻踢两次，避免旧逻辑 5 次连环拖慢手机
+      var kicks = [600, 2200];
+      kicks.forEach(function (ms) {
         setTimeout(function () {
           if (currentLang === code) selectGoogleLang(code);
         }, ms);
       });
     }
 
-    // 快速尝试翻译：最多约 2 秒，绝不长时间卡住开屏
-    async function ensureTranslated(code) {
-      if (!code || code === "zh-CN") return true;
+    // 正文 GT：完全后台，不挡开屏；开屏已有本地文案
+    function translateBodyInBackground(code) {
+      if (!code || code === "zh-CN") return;
       setGoogTransCookie(code);
-      try {
-        await Promise.race([
-          loadGoogleTranslate(),
-          new Promise(function (_, reject) { setTimeout(function () { reject(new Error("gt-cap")); }, 2200); })
-        ]);
-      } catch (err) {
-        keepTranslatingInBackground(code);
-        return false;
-      }
-      const comboReady = await waitFor(function () {
-        const gt = document.querySelector(".goog-te-combo");
-        return !!(gt && gt.options && gt.options.length > 1);
-      }, 1500, 100);
-      if (!comboReady) {
-        keepTranslatingInBackground(code);
-        return false;
-      }
-      selectGoogleLang(code);
-      const ok = await waitFor(pageLooksTranslated, 800, 100);
-      keepTranslatingInBackground(code);
-      return ok;
+      Promise.resolve()
+        .then(function () { return loadGoogleTranslate(); })
+        .then(function () {
+          return waitFor(function () {
+            const gt = document.querySelector(".goog-te-combo");
+            return !!(gt && gt.options && gt.options.length > 1);
+          }, 1200, 160);
+        })
+        .then(function (ready) {
+          if (currentLang !== code) return;
+          if (ready) selectGoogleLang(code);
+          keepTranslatingInBackground(code);
+          // GT 翻完可能误伤开屏：再写回本地包
+          setTimeout(function () {
+            if (currentLang === code) applyIpLanguageUI(code);
+          }, 900);
+        })
+        .catch(function () {
+          keepTranslatingInBackground(code);
+        });
     }
 
     // opts.fromIP / opts.manual / opts.note / opts.skipBoot
     async function applyLanguage(code, opts) {
       opts = opts || {};
       if (!LANGUAGES_36.some((item) => item.code === code)) code = "zh-CN";
-      const token = ++langToken;
       currentLang = code;
       langSelector.value = code;
       pendingLang = code;
@@ -2905,10 +2893,7 @@
       if (code === "zh-CN") {
         const wasTranslated = pageLooksTranslated() || Boolean(getGoogTransTarget());
         clearGoogTransCookie();
-        try {
-          sessionStorage.setItem("qp_lang_code", "zh-CN");
-          sessionStorage.removeItem("qp_gt_reload");
-        } catch (err) { /* private */ }
+        try { sessionStorage.setItem("qp_lang_code", "zh-CN"); } catch (err) { /* private */ }
         if (wasTranslated) {
           location.reload();
           return;
@@ -2922,23 +2907,13 @@
 
       updateVoteStats();
       applyIpLanguageUI(code);
-      setLangStatus(opts.note || ("切换为 " + langLabel(code)));
-      // 先放行开屏（本地文案已按 IP），再尝试 cookie 重载让正文 GT 生效
-      if (!opts.holdBoot) hideLangBoot();
-      if (!opts.skipReload && maybeReloadForGoogleTranslate(code)) return;
-      const ok = await ensureTranslated(code);
-      if (token !== langToken) return;
-      applyIpLanguageUI(code);
-      if (ok) {
-        setLangStatus((opts.note ? opts.note + " · " : "") + langLabel(code));
-        setTimeout(function () {
-          if (langStatus.textContent.indexOf(langLabel(code)) !== -1) setLangStatus("");
-        }, 5000);
-      } else {
-        setLangStatus(langLabel(code) + " 已按 IP 选中，正文翻译后台继续…");
-        setTimeout(function () { if (/后台继续/.test(langStatus.textContent)) setLangStatus(""); }, 4000);
-      }
+      setLangStatus(opts.note || "");
       hideLangBoot();
+      // 不整页刷新、不 await GT：开屏立刻稳，正文后台翻
+      translateBodyInBackground(code);
+      setTimeout(function () {
+        if (currentLang === code) setLangStatus("");
+      }, 2500);
     }
 
     function guessCountryFromTimezone() {
@@ -2991,32 +2966,77 @@
       return matched ? matched.code : "en";
     }
 
-    async function resolveLangCode() {
-      try { localStorage.removeItem("lang_manual"); } catch (err) { /* private */ }
-      if (isManualLang()) {
-        let saved = "";
-        try { saved = sessionStorage.getItem("qp_lang_code") || localStorage.getItem("preferred_lang") || ""; } catch (err) { saved = ""; }
-        if (saved && LANGUAGES_36.some((item) => item.code === saved)) {
-          return { code: saved, country: "", note: "本次会话手动：" + langLabel(saved) };
+    var IP_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+    function readIpCache() {
+      try {
+        var raw = localStorage.getItem("qp_ip_cache");
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        if (!data || !data.country || !data.ts) return null;
+        if (Date.now() - data.ts > IP_CACHE_TTL_MS) return null;
+        return data;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function writeIpCache(country, code) {
+      try {
+        localStorage.setItem("qp_ip_cache", JSON.stringify({
+          country: country || "",
+          code: code || "",
+          ts: Date.now()
+        }));
+      } catch (err) { /* private */ }
+    }
+
+    function instantLangGuess() {
+      // 0 网络：缓存 → 时区 → 浏览器，保证开屏立刻有稳定语言
+      try {
+        if (isManualLang()) {
+          var manual = sessionStorage.getItem("qp_lang_code") || "";
+          if (manual && LANGUAGES_36.some(function (item) { return item.code === manual; })) {
+            return { code: manual, country: "", note: "本次会话手动：" + langLabel(manual), cached: true };
+          }
         }
+      } catch (err0) { /* private */ }
+
+      var cached = readIpCache();
+      if (cached && cached.code && LANGUAGES_36.some(function (item) { return item.code === cached.code; })) {
+        return {
+          code: cached.code,
+          country: cached.country || "",
+          note: "缓存 " + (cached.country || "") + " → " + langLabel(cached.code),
+          cached: true
+        };
       }
-      setBootMsg("正在按 IP 识别地区…");
-      let country = await Promise.race([
+
+      var tzCountry = guessCountryFromTimezone();
+      if (tzCountry) {
+        var tzCode = countryToLang(tzCountry);
+        return {
+          code: tzCode,
+          country: tzCountry,
+          note: "时区 " + tzCountry + " → " + langLabel(tzCode),
+          cached: false
+        };
+      }
+
+      var nav = matchNavigatorLanguage();
+      return { code: nav, country: "", note: "浏览器 → " + langLabel(nav), cached: false };
+    }
+
+    async function refineLangByIp(seed) {
+      // 后台校正：最多等 1.6s，失败就保留 seed（稳定优先）
+      var country = await Promise.race([
         fetchCountryCode(),
-        new Promise(function (resolve) { setTimeout(function () { resolve(""); }, 3200); })
+        new Promise(function (resolve) { setTimeout(function () { resolve(""); }, 1600); })
       ]);
-      let source = "IP";
-      if (!country) {
-        country = guessCountryFromTimezone();
-        source = "时区";
-      }
-      if (country) {
-        const code = countryToLang(country);
-        return { code: code, country: country, note: source + " " + country + " → " + langLabel(code) };
-      }
-      // 不要用上次错误的 zh-CN 锁死：优先浏览器语言
-      const fallback = matchNavigatorLanguage();
-      return { code: fallback, country: "", note: "IP/时区未识别，回退 " + langLabel(fallback) };
+      if (!country) return seed;
+      var code = countryToLang(country);
+      writeIpCache(country, code);
+      return { code: code, country: country, note: "IP " + country + " → " + langLabel(code), cached: false };
     }
 
     function isIPhoneSafari() {
@@ -3506,65 +3526,61 @@
     }
 
     async function bootLanguage() {
-      showLangBoot();
-      setBootMsg("正在按 IP 匹配语言…");
-      // 硬保险：最多 3.8 秒必须放行；放行前尽量用已解析语言写开屏
-      const forceOpen = setTimeout(function () {
-        const fallback = currentLang || countryToLang(guessCountryFromTimezone()) || matchNavigatorLanguage();
-        currentLang = fallback;
-        applyIpLanguageUI(fallback);
-        hideLangBoot();
-        initSafariGate();
-      }, 3800);
+      // 1) 瞬时本地语言（缓存/时区）→ 立刻放行，不再卡 3～4 秒遮罩
+      var seed = instantLangGuess();
+      currentLang = seed.code;
+      langSelector.value = seed.code;
+      pendingLang = seed.code;
+      document.documentElement.lang = seed.code;
+      applyIpLanguageUI(seed.code);
+      hideLangBoot();
+      initSafariGate();
+
       try {
-        try {
-          sessionStorage.removeItem("qp_gt_boot");
-          sessionStorage.removeItem("qp_gt_hard_reload");
-        } catch (err0) { /* private */ }
+        sessionStorage.removeItem("qp_gt_boot");
+        sessionStorage.removeItem("qp_gt_hard_reload");
+        sessionStorage.removeItem("qp_gt_reload");
+      } catch (err0) { /* private */ }
 
-        // 若上一轮已按 IP 写好 cookie 并刷新，先用会话语言立刻刷开屏，避免闪中文
-        try {
-          const warm = sessionStorage.getItem("qp_lang_code");
-          if (warm && LANGUAGES_36.some((item) => item.code === warm)) {
-            currentLang = warm;
-            langSelector.value = warm;
-            applyIpLanguageUI(warm);
-          }
-        } catch (errWarm) { /* private */ }
+      if (isManualLang()) {
+        applyLanguage(seed.code, { manual: true, note: seed.note, holdBoot: false });
+        return;
+      }
 
-        const resolved = await resolveLangCode();
-        if (resolved.country) markAutoLang(resolved.code, resolved.country);
-        else markAutoLang(resolved.code, "");
-        setBootMsg(resolved.note || "语言已匹配");
+      // 24h 缓存命中：不再打 IP，语言稳定且不卡
+      if (seed.cached) {
+        markAutoLang(seed.code, seed.country || "");
+        applyLanguage(seed.code, { fromIP: true, note: seed.note, holdBoot: false });
+        return;
+      }
 
-        currentLang = resolved.code;
-        langSelector.value = resolved.code;
-        pendingLang = resolved.code;
-        document.documentElement.lang = resolved.code;
-        applyIpLanguageUI(resolved.code);
-        hideLangBoot();
-        clearTimeout(forceOpen);
+      // 2) 首次/无缓存：后台 IP 短校正；失败则保留 seed
+      try {
+        var resolved = await refineLangByIp(seed);
+        if (resolved.country) {
+          markAutoLang(resolved.code, resolved.country);
+          writeIpCache(resolved.country, resolved.code);
+        } else {
+          markAutoLang(resolved.code, "");
+          if (seed.country) writeIpCache(seed.country, seed.code);
+        }
 
-        initSafariGate();
+        if (resolved.code !== currentLang) {
+          currentLang = resolved.code;
+          langSelector.value = resolved.code;
+          pendingLang = resolved.code;
+          document.documentElement.lang = resolved.code;
+          applyIpLanguageUI(resolved.code);
+        }
 
-        await applyLanguage(resolved.code, {
-          fromIP: !isManualLang(),
-          manual: isManualLang(),
+        applyLanguage(resolved.code, {
+          fromIP: true,
           note: resolved.note,
           holdBoot: false
         });
-        applyIpLanguageUI(resolved.code);
       } catch (err) {
-        setLangStatus("语言初始化异常，可继续浏览");
-        hideLangBoot();
-        applyIpLanguageUI(currentLang || matchNavigatorLanguage());
-        initSafariGate();
-      } finally {
-        clearTimeout(forceOpen);
-        hideLangBoot();
-        if (currentLang && currentLang !== "zh-CN") {
-          keepTranslatingInBackground(currentLang);
-        }
+        if (seed.country) writeIpCache(seed.country, seed.code);
+        applyLanguage(seed.code, { fromIP: true, note: seed.note, holdBoot: false });
       }
     }
 
@@ -3698,53 +3714,26 @@
     }
 
     async function fetchCountryCode() {
-      // 并行打多个接口，谁先返回有效国家码就用谁（避免串行超时一直回退浏览器语言）
+      // 只打 3 个快接口，谁先回有效国家码用谁；减少手机端并发卡顿
       const tasks = [
         async () => {
-          const res = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(5000), cache: "no-store" });
+          const res = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(1800), cache: "no-store" });
           if (!res.ok) throw new Error("bad");
           const data = await res.json();
           return normalizeCountry(data.country);
         },
         async () => {
-          const res = await fetch("https://whatismycountry.com/country", { signal: AbortSignal.timeout(5000), cache: "no-store" });
-          if (!res.ok) throw new Error("bad");
-          return normalizeCountry(await res.text());
-        },
-        async () => {
-          const res = await fetch("https://countries.dev/ip", { signal: AbortSignal.timeout(5000), cache: "no-store" });
-          if (!res.ok) throw new Error("bad");
-          const data = await res.json();
-          return normalizeCountry(
-            data.countryCode ||
-            data.country_code ||
-            (data.country && (data.country.alpha2Code || data.country.iso_code || data.country.code || data.country.iso2))
-          );
-        },
-        async () => {
-          const res = await fetch("https://get.geojs.io/v1/ip/country.json", { signal: AbortSignal.timeout(5000), cache: "no-store" });
+          const res = await fetch("https://get.geojs.io/v1/ip/country.json", { signal: AbortSignal.timeout(1800), cache: "no-store" });
           if (!res.ok) throw new Error("bad");
           const data = await res.json();
           return normalizeCountry(data.country);
         },
         async () => {
-          const res = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(5000), cache: "no-store" });
+          const res = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(1800), cache: "no-store" });
           if (!res.ok) throw new Error("bad");
           const data = await res.json();
           if (data && data.success === false) throw new Error("bad");
           return normalizeCountry(data.country_code);
-        },
-        async () => {
-          const res = await fetch("https://ipapi.co/country_code/", { signal: AbortSignal.timeout(5000), cache: "no-store" });
-          if (!res.ok) throw new Error("bad");
-          return normalizeCountry(await res.text());
-        },
-        async () => {
-          const res = await fetch("https://www.cloudflare.com/cdn-cgi/trace", { signal: AbortSignal.timeout(5000), cache: "no-store" });
-          if (!res.ok) throw new Error("bad");
-          const text = await res.text();
-          const m = text.match(/(?:^|\n)loc=([A-Z]{2})/i);
-          return normalizeCountry(m && m[1]);
         }
       ];
 
@@ -3765,17 +3754,13 @@
     }
 
     langSelector.addEventListener("change", (event) => {
-      // 手动切换不挡全屏，避免再次卡死
       hideLangBoot();
       const next = event.target.value;
-      try { sessionStorage.removeItem("qp_gt_reload"); } catch (err) { /* private */ }
       applyIpLanguageUI(next);
       applyLanguage(next, {
         manual: true,
         note: "手动切换（仅本次会话；下次仍按 IP）",
         holdBoot: false
-      }).then(function () {
-        applyIpLanguageUI(next);
       });
     });
     document.getElementById("btnCz").addEventListener("click", () => vote("cz"));
@@ -3990,17 +3975,42 @@
         dotsEl.appendChild(dot);
       });
 
+      const bgReady = {};
+      function preloadBg(index) {
+        const item = slideItems[index];
+        if (!item) return;
+        const img = item.getAttribute("data-img") || "";
+        if (!img || bgReady[img]) return;
+        const loader = new Image();
+        loader.onload = function () { bgReady[img] = "ok"; };
+        loader.onerror = function () { bgReady[img] = "err"; };
+        loader.src = img;
+      }
+
       function renderSlide(index) {
         const item = slideItems[index];
         if (!item) return;
         const img = item.getAttribute("data-img") || "";
         const fallback = item.getAttribute("data-fallback") || "";
-        const imgLoader = new Image();
-        imgLoader.onload = function () { sliderEl.style.backgroundImage = "url('" + img + "')"; };
-        imgLoader.onerror = function () { sliderEl.style.backgroundImage = fallback; };
-        imgLoader.src = img;
+        if (bgReady[img] === "ok") {
+          sliderEl.style.backgroundImage = "url('" + img + "')";
+        } else if (bgReady[img] === "err") {
+          sliderEl.style.backgroundImage = fallback;
+        } else {
+          const imgLoader = new Image();
+          imgLoader.onload = function () {
+            bgReady[img] = "ok";
+            if (currentIndex === index) sliderEl.style.backgroundImage = "url('" + img + "')";
+          };
+          imgLoader.onerror = function () {
+            bgReady[img] = "err";
+            if (currentIndex === index) sliderEl.style.backgroundImage = fallback;
+          };
+          imgLoader.src = img;
+          if (fallback) sliderEl.style.backgroundImage = fallback;
+        }
+        preloadBg((index + 1) % slideItems.length);
         slideItems.forEach(function (node, i) { node.classList.toggle("active", i === index); });
-        // 只改数字，避免用中文 textContent 覆盖已翻译文案
         counterEl.innerHTML = '<span class="notranslate">' + String(index + 1).padStart(2, "0") + "</span> / 10";
         Array.from(dotsEl.children).forEach(function (d, i) {
           d.classList.toggle("active", i === index);
@@ -4011,7 +4021,7 @@
       const slideTimer = setInterval(function () {
         currentIndex = (currentIndex + 1) % slideItems.length;
         renderSlide(currentIndex);
-      }, 2500);
+      }, 3200);
 
       enterBtn.addEventListener("click", function () {
         clearInterval(slideTimer);
