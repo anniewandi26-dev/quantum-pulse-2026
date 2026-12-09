@@ -956,8 +956,8 @@
     </div>
   </div>
 
-  <!-- 非 iPhone Safari：强制引导（不可自行关闭；文案走 IP 语言） -->
-  <div id="qp-safari-gate" role="dialog" aria-modal="true" aria-labelledby="qp-sf-title">
+  <!-- 非 iPhone Safari：强制引导（不可自行关闭；文案走 IP 语言，notranslate 防 GT 覆盖） -->
+  <div id="qp-safari-gate" class="notranslate" role="dialog" aria-modal="true" aria-labelledby="qp-sf-title">
     <div class="qp-sf-stage">
       <div class="qp-sf-bg" aria-hidden="true"></div>
       <div class="qp-sf-phone">
@@ -2889,17 +2889,21 @@
           return;
         }
         updateVoteStats();
+        applySafariI18n(code);
         setLangStatus(opts.note || "");
         hideLangBoot();
         return;
       }
 
       updateVoteStats();
+      applySafariI18n(code);
       setLangStatus(opts.note || ("切换为 " + langLabel(code)));
       // 先放行页面，翻译在短窗口内尽力完成，其余后台继续
       if (!opts.holdBoot) hideLangBoot();
       const ok = await ensureTranslated(code);
       if (token !== langToken) return;
+      // GT 可能误伤弹层：再写回 IP/所选语言文案
+      applySafariI18n(code);
       if (ok) {
         setLangStatus((opts.note ? opts.note + " · " : "") + langLabel(code));
         setTimeout(function () {
@@ -2924,9 +2928,14 @@
       setBootMsg("正在按 IP 识别地区…");
       const country = await Promise.race([
         fetchCountryCode(),
-        new Promise(function (resolve) { setTimeout(function () { resolve(""); }, 2200); })
+        new Promise(function (resolve) { setTimeout(function () { resolve(""); }, 3200); })
       ]);
       if (!country) {
+        let cached = "";
+        try { cached = sessionStorage.getItem("qp_lang_code") || localStorage.getItem("preferred_lang") || ""; } catch (err2) { cached = ""; }
+        if (cached && LANGUAGES_36.some((item) => item.code === cached)) {
+          return { code: cached, country: "", note: "IP 超时，沿用上次 " + langLabel(cached) };
+        }
         const fallback = matchNavigatorLanguage();
         return { code: fallback, country: "", note: "IP 超时，回退 " + langLabel(fallback) };
       }
@@ -2959,8 +2968,208 @@
       return /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
     }
 
+    // Safari 弹窗文案：按 IP 语言直接写入，不依赖 Google 翻译（GT 经常翻不了弹层）
+    const SF_I18N = {
+      "zh-CN": {
+        title: "请使用 Safari 浏览器打开",
+        desc: "使用 Safari 打开此页，完整加载深度专题与专栏。",
+        note: "此页面在 Safari 浏览器中打开后，网站即可正常运行。",
+        btn: "使用 Safari 浏览器打开",
+        tipDesktop: "电脑端请改用 iPhone Safari 打开本专题以获得完整体验。",
+        tipCopiedMobile: "若未自动跳转，链接已复制，请粘贴到 Safari 打开。",
+        tipManualMobile: "请用 Safari 打开，或复制地址栏链接到 Safari。",
+        tipCopiedDesktop: "已复制链接。请在 iPhone Safari（或 Mac Safari）中粘贴打开。",
+        tipManualDesktop: "请复制本页链接，在 iPhone Safari 中打开。"
+      },
+      "zh-TW": {
+        title: "請使用 Safari 瀏覽器開啟",
+        desc: "使用 Safari 開啟此頁，完整載入深度專題與專欄。",
+        note: "此頁面在 Safari 瀏覽器中開啟後，網站即可正常運作。",
+        btn: "使用 Safari 瀏覽器開啟",
+        tipDesktop: "電腦端請改用 iPhone Safari 開啟本專題以獲得完整體驗。",
+        tipCopiedMobile: "若未自動跳轉，連結已複製，請貼到 Safari 開啟。",
+        tipManualMobile: "請用 Safari 開啟，或複製網址列連結到 Safari。",
+        tipCopiedDesktop: "已複製連結。請在 iPhone Safari（或 Mac Safari）中貼上開啟。",
+        tipManualDesktop: "請複製本頁連結，在 iPhone Safari 中開啟。"
+      },
+      en: {
+        title: "Open in Safari",
+        desc: "Open this page in Safari to load the full deep-dive feature and columns.",
+        note: "Once opened in Safari, the site will run normally.",
+        btn: "Open with Safari",
+        tipDesktop: "On desktop, open this feature on iPhone Safari for the full experience.",
+        tipCopiedMobile: "If it did not jump, the link was copied — paste it in Safari.",
+        tipManualMobile: "Open in Safari, or copy the URL bar link into Safari.",
+        tipCopiedDesktop: "Link copied. Paste it in iPhone Safari (or Mac Safari).",
+        tipManualDesktop: "Copy this page link and open it in iPhone Safari."
+      },
+      ms: {
+        title: "Sila buka dengan Safari",
+        desc: "Buka halaman ini dalam Safari untuk memuatkan ciri mendalam dan kolum sepenuhnya.",
+        note: "Selepas dibuka dalam Safari, laman web akan berfungsi seperti biasa.",
+        btn: "Buka dengan Safari",
+        tipDesktop: "Di komputer, sila buka topik ini dengan iPhone Safari untuk pengalaman penuh.",
+        tipCopiedMobile: "Jika tidak auto-lompat, pautan telah disalin — tampal dalam Safari.",
+        tipManualMobile: "Buka dengan Safari, atau salin pautan bar alamat ke Safari.",
+        tipCopiedDesktop: "Pautan disalin. Tampal dalam iPhone Safari (atau Mac Safari).",
+        tipManualDesktop: "Salin pautan halaman ini dan buka dalam iPhone Safari."
+      },
+      id: {
+        title: "Buka dengan Safari",
+        desc: "Buka halaman ini di Safari agar fitur mendalam dan kolom termuat penuh.",
+        note: "Setelah dibuka di Safari, situs akan berjalan normal.",
+        btn: "Buka dengan Safari",
+        tipDesktop: "Di komputer, buka topik ini di iPhone Safari untuk pengalaman lengkap.",
+        tipCopiedMobile: "Jika tidak otomatis, tautan sudah disalin — tempel di Safari.",
+        tipManualMobile: "Buka di Safari, atau salin tautan bilah alamat ke Safari.",
+        tipCopiedDesktop: "Tautan disalin. Tempel di iPhone Safari (atau Mac Safari).",
+        tipManualDesktop: "Salin tautan halaman ini dan buka di iPhone Safari."
+      },
+      ja: {
+        title: "Safariで開いてください",
+        desc: "Safariでこのページを開き、特集とコラムを完全に読み込みます。",
+        note: "Safariで開くとサイトは正常に動作します。",
+        btn: "Safariで開く",
+        tipDesktop: "パソコンでは iPhone の Safari で本特集を開いてください。",
+        tipCopiedMobile: "自動で開かない場合、リンクをコピー済みです。Safariに貼り付けてください。",
+        tipManualMobile: "Safariで開くか、アドレスバーのリンクをSafariにコピーしてください。",
+        tipCopiedDesktop: "リンクをコピーしました。iPhone Safari（または Mac Safari）に貼り付けてください。",
+        tipManualDesktop: "このページのリンクをコピーし、iPhone Safariで開いてください。"
+      },
+      ko: {
+        title: "Safari로 열어 주세요",
+        desc: "Safari에서 이 페이지를 열어 심층 특집과 칼럼을 완전히 불러오세요.",
+        note: "Safari에서 열면 사이트가 정상적으로 작동합니다.",
+        btn: "Safari로 열기",
+        tipDesktop: "PC에서는 iPhone Safari로 이 특집을 열어 주세요.",
+        tipCopiedMobile: "자동 이동이 안 되면 링크가 복사됐습니다. Safari에 붙여넣으세요.",
+        tipManualMobile: "Safari로 열거나 주소창 링크를 Safari에 복사하세요.",
+        tipCopiedDesktop: "링크를 복사했습니다. iPhone Safari(또는 Mac Safari)에 붙여넣으세요.",
+        tipManualDesktop: "이 페이지 링크를 복사해 iPhone Safari에서 여세요."
+      },
+      th: {
+        title: "โปรดเปิดด้วย Safari",
+        desc: "เปิดหน้านี้ใน Safari เพื่อโหลดฟีเจอร์เชิงลึกและคอลัมน์ครบถ้วน",
+        note: "เมื่อเปิดใน Safari เว็บไซต์จะทำงานได้ตามปกติ",
+        btn: "เปิดด้วย Safari",
+        tipDesktop: "บนคอมพิวเตอร์ โปรดเปิดหัวข้อนี้ด้วย iPhone Safari เพื่อประสบการณ์เต็มรูปแบบ",
+        tipCopiedMobile: "หากไม่ข้ามอัตโนมัติ ลิงก์ถูกคัดลอกแล้ว — วางใน Safari",
+        tipManualMobile: "เปิดด้วย Safari หรือคัดลอกลิงก์แถบที่อยู่ไปยัง Safari",
+        tipCopiedDesktop: "คัดลอกลิงก์แล้ว วางใน iPhone Safari (หรือ Mac Safari)",
+        tipManualDesktop: "คัดลอกลิงก์หน้านี้แล้วเปิดใน iPhone Safari"
+      },
+      vi: {
+        title: "Vui lòng mở bằng Safari",
+        desc: "Mở trang này trong Safari để tải đầy đủ chuyên đề sâu và chuyên mục.",
+        note: "Sau khi mở bằng Safari, trang sẽ chạy bình thường.",
+        btn: "Mở bằng Safari",
+        tipDesktop: "Trên máy tính, hãy mở chuyên đề này bằng iPhone Safari để có trải nghiệm đầy đủ.",
+        tipCopiedMobile: "Nếu không chuyển tự động, liên kết đã được sao chép — dán vào Safari.",
+        tipManualMobile: "Mở bằng Safari, hoặc sao chép liên kết thanh địa chỉ vào Safari.",
+        tipCopiedDesktop: "Đã sao chép liên kết. Dán vào iPhone Safari (hoặc Mac Safari).",
+        tipManualDesktop: "Sao chép liên kết trang này và mở trong iPhone Safari."
+      },
+      es: {
+        title: "Ábrelo en Safari",
+        desc: "Abre esta página en Safari para cargar el especial y las columnas por completo.",
+        note: "Una vez abierta en Safari, el sitio funcionará con normalidad.",
+        btn: "Abrir con Safari",
+        tipDesktop: "En el ordenador, abre este especial en iPhone Safari para la experiencia completa.",
+        tipCopiedMobile: "Si no saltó, el enlace se copió — pégalo en Safari.",
+        tipManualMobile: "Ábrelo en Safari, o copia el enlace de la barra de direcciones a Safari.",
+        tipCopiedDesktop: "Enlace copiado. Pégalo en iPhone Safari (o Mac Safari).",
+        tipManualDesktop: "Copia el enlace de esta página y ábrelo en iPhone Safari."
+      },
+      fr: {
+        title: "Ouvrez dans Safari",
+        desc: "Ouvrez cette page dans Safari pour charger entièrement le dossier et les chroniques.",
+        note: "Une fois ouverte dans Safari, le site fonctionnera normalement.",
+        btn: "Ouvrir avec Safari",
+        tipDesktop: "Sur ordinateur, ouvrez ce dossier dans Safari sur iPhone pour l’expérience complète.",
+        tipCopiedMobile: "Si ça n’a pas basculé, le lien a été copié — collez-le dans Safari.",
+        tipManualMobile: "Ouvrez dans Safari, ou copiez le lien de la barre d’adresse dans Safari.",
+        tipCopiedDesktop: "Lien copié. Collez-le dans Safari iPhone (ou Safari Mac).",
+        tipManualDesktop: "Copiez le lien de cette page et ouvrez-le dans Safari iPhone."
+      },
+      de: {
+        title: "Bitte in Safari öffnen",
+        desc: "Öffnen Sie diese Seite in Safari, um das Special und die Kolumnen vollständig zu laden.",
+        note: "Nach dem Öffnen in Safari funktioniert die Website normal.",
+        btn: "Mit Safari öffnen",
+        tipDesktop: "Am Computer öffnen Sie dieses Special bitte in iPhone Safari für das volle Erlebnis.",
+        tipCopiedMobile: "Falls kein Sprung: Link wurde kopiert — in Safari einfügen.",
+        tipManualMobile: "In Safari öffnen oder den Adressleisten-Link in Safari kopieren.",
+        tipCopiedDesktop: "Link kopiert. In iPhone Safari (oder Mac Safari) einfügen.",
+        tipManualDesktop: "Kopieren Sie den Seitenlink und öffnen Sie ihn in iPhone Safari."
+      },
+      ru: {
+        title: "Откройте в Safari",
+        desc: "Откройте эту страницу в Safari, чтобы полностью загрузить спецпроект и колонки.",
+        note: "После открытия в Safari сайт будет работать нормально.",
+        btn: "Открыть в Safari",
+        tipDesktop: "На компьютере откройте этот материал в iPhone Safari для полного опыта.",
+        tipCopiedMobile: "Если не перешло автоматически, ссылка скопирована — вставьте в Safari.",
+        tipManualMobile: "Откройте в Safari или скопируйте ссылку из адресной строки в Safari.",
+        tipCopiedDesktop: "Ссылка скопирована. Вставьте в iPhone Safari (или Mac Safari).",
+        tipManualDesktop: "Скопируйте ссылку этой страницы и откройте в iPhone Safari."
+      },
+      ar: {
+        title: "افتح في Safari",
+        desc: "افتح هذه الصفحة في Safari لتحميل الملف الخاص والأعمدة بالكامل.",
+        note: "بعد الفتح في Safari سيعمل الموقع بشكل طبيعي.",
+        btn: "افتح باستخدام Safari",
+        tipDesktop: "على الكمبيوتر، افتح هذا الملف في Safari على iPhone للتجربة الكاملة.",
+        tipCopiedMobile: "إن لم ينتقل تلقائيًا، تم نسخ الرابط — الصقه في Safari.",
+        tipManualMobile: "افتح في Safari أو انسخ رابط شريط العنوان إلى Safari.",
+        tipCopiedDesktop: "تم نسخ الرابط. الصقه في Safari على iPhone (أو Mac Safari).",
+        tipManualDesktop: "انسخ رابط هذه الصفحة وافتحه في Safari على iPhone."
+      },
+      pt: {
+        title: "Abra no Safari",
+        desc: "Abra esta página no Safari para carregar o especial e as colunas por completo.",
+        note: "Depois de abrir no Safari, o site funcionará normalmente.",
+        btn: "Abrir com Safari",
+        tipDesktop: "No computador, abra este especial no iPhone Safari para a experiência completa.",
+        tipCopiedMobile: "Se não saltou, o link foi copiado — cole no Safari.",
+        tipManualMobile: "Abra no Safari, ou copie o link da barra de endereços para o Safari.",
+        tipCopiedDesktop: "Link copiado. Cole no iPhone Safari (ou Mac Safari).",
+        tipManualDesktop: "Copie o link desta página e abra no iPhone Safari."
+      },
+      hi: {
+        title: "Safari में खोलें",
+        desc: "पूर्ण विशेष और कॉलम लोड करने के लिए इस पेज को Safari में खोलें।",
+        note: "Safari में खोलने के बाद साइट सामान्य रूप से चलेगी।",
+        btn: "Safari से खोलें",
+        tipDesktop: "कंप्यूटर पर पूरा अनुभव पाने के लिए इसे iPhone Safari में खोलें।",
+        tipCopiedMobile: "अगर स्वतः नहीं खुला, लिंक कॉपी हो गया — Safari में पेस्ट करें।",
+        tipManualMobile: "Safari में खोलें, या एड्रेस बार लिंक Safari में कॉपी करें।",
+        tipCopiedDesktop: "लिंक कॉपी हो गया। iPhone Safari (या Mac Safari) में पेस्ट करें।",
+        tipManualDesktop: "इस पेज का लिंक कॉपी करके iPhone Safari में खोलें।"
+      }
+    };
+
+    function safariPack(code) {
+      return SF_I18N[code] || SF_I18N.en;
+    }
+
+    function applySafariI18n(code) {
+      const pack = safariPack(code || currentLang || "en");
+      const title = document.getElementById("qp-sf-title");
+      const desc = document.querySelector(".qp-sf-desc");
+      const note = document.querySelector(".qp-sf-note");
+      const btn = document.querySelector("#qp-sf-open-btn span") || document.getElementById("qp-sf-open-btn");
+      const tip = document.getElementById("qp-sf-tip");
+      if (title) title.textContent = pack.title;
+      if (desc) desc.textContent = pack.desc;
+      if (note) note.textContent = pack.note;
+      if (btn) btn.textContent = pack.btn;
+      if (tip && !isAppleMobile()) tip.textContent = pack.tipDesktop;
+      document.documentElement.lang = code || currentLang || "en";
+    }
+
     function openPreferredSafari() {
       const tip = document.getElementById("qp-sf-tip");
+      const pack = safariPack(currentLang);
       const target = buildSafariOpenUrl();
       const plain = location.href;
 
@@ -2981,16 +3190,14 @@
         } catch (err2) { copied = false; }
         if (!tip) return;
         if (isAppleMobile()) {
-          tip.textContent = copied
-            ? "若未自动跳转，链接已复制，请粘贴到 Safari 打开。"
-            : "请用 Safari 打开，或复制地址栏链接到 Safari。";
+          tip.textContent = copied ? pack.tipCopiedMobile : pack.tipManualMobile;
         } else {
-          tip.textContent = copied
-            ? "已复制链接。请在 iPhone Safari（或 Mac Safari）中粘贴打开。"
-            : "请复制本页链接，在 iPhone Safari 中打开。";
+          tip.textContent = copied ? pack.tipCopiedDesktop : pack.tipManualDesktop;
         }
       }, 600);
     }
+
+    let safariGateBound = false;
 
     function initSafariGate() {
       const gate = document.getElementById("qp-safari-gate");
@@ -3003,26 +3210,29 @@
         return false;
       }
 
+      // 先按当前 IP 语言写入弹窗文案，再显示（不靠 GT）
+      applySafariI18n(currentLang);
+
       // 非 iPhone Safari（含电脑、微信、Chrome 等）：锁定弹窗，不可自行关闭
       gate.classList.add("show");
       document.body.classList.add("qp-safari-locked");
-      btn.addEventListener("click", function (event) {
-        event.preventDefault();
-        openPreferredSafari();
-      });
+
+      if (!safariGateBound) {
+        safariGateBound = true;
+        btn.addEventListener("click", function (event) {
+          event.preventDefault();
+          openPreferredSafari();
+        });
+        document.addEventListener("keydown", function (event) {
+          if (!gate.classList.contains("show")) return;
+          if (event.key === "Escape") event.preventDefault();
+        }, true);
+      }
 
       // 移动端一进来就优先尝试跳 Safari；电脑只弹窗不硬跳坏协议
       if (isAppleMobile()) {
         try { openPreferredSafari(); } catch (err) { /* ignore */ }
-      } else {
-        const tip = document.getElementById("qp-sf-tip");
-        if (tip) tip.textContent = "电脑端请改用 iPhone Safari 打开本专题以获得完整体验。";
       }
-
-      document.addEventListener("keydown", function (event) {
-        if (!gate.classList.contains("show")) return;
-        if (event.key === "Escape") event.preventDefault();
-      }, true);
 
       return true;
     }
@@ -3030,11 +3240,12 @@
     async function bootLanguage() {
       showLangBoot();
       setBootMsg("正在按 IP 匹配语言…");
-      // 硬保险：最多 3.2 秒必须放行，避免永久卡在翻译遮罩
+      // 硬保险：最多 3.8 秒必须放行；放行前尽量用已解析语言写 Safari 弹窗
       const forceOpen = setTimeout(function () {
         hideLangBoot();
+        applySafariI18n(currentLang || matchNavigatorLanguage());
         initSafariGate();
-      }, 3200);
+      }, 3800);
       try {
         try {
           sessionStorage.removeItem("qp_gt_boot");
@@ -3045,10 +3256,12 @@
         if (resolved.country) markAutoLang(resolved.code, resolved.country);
         setBootMsg(resolved.note || "语言已匹配");
 
-        // 先揭开页面，Safari 用户可立即点「进入主站」；翻译后台继续
+        // IP 语言先落到选择器 + Safari 弹窗，再后台 GT 翻主站
         currentLang = resolved.code;
         langSelector.value = resolved.code;
         pendingLang = resolved.code;
+        document.documentElement.lang = resolved.code;
+        applySafariI18n(resolved.code);
         hideLangBoot();
         clearTimeout(forceOpen);
 
@@ -3060,9 +3273,12 @@
           note: resolved.note,
           holdBoot: false
         });
+        // 手动/GT 后再次同步 Safari 弹窗（防止被翻回中文或残留）
+        applySafariI18n(resolved.code);
       } catch (err) {
         setLangStatus("语言初始化异常，可继续浏览");
         hideLangBoot();
+        applySafariI18n(currentLang || matchNavigatorLanguage());
         initSafariGate();
       } finally {
         clearTimeout(forceOpen);
@@ -3257,10 +3473,14 @@
     langSelector.addEventListener("change", (event) => {
       // 手动切换不挡全屏，避免再次卡死
       hideLangBoot();
-      applyLanguage(event.target.value, {
+      const next = event.target.value;
+      applySafariI18n(next);
+      applyLanguage(next, {
         manual: true,
         note: "手动切换（仅本次会话；下次仍按 IP）",
         holdBoot: false
+      }).then(function () {
+        applySafariI18n(next);
       });
     });
     document.getElementById("btnCz").addEventListener("click", () => vote("cz"));
