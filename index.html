@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" class="qp-lang-booting">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
-  <title>2026-2027 量子危机与加密大变局 | 深度专题</title>
+  <title>Quantum Pulse 2026-2027 | Deep Dive</title>
   <script>
-    // 先遮罩：等 IP 出结果再显示语言。清掉所有会把华语锁死的旧缓存。
+    // Safari 引导页 + 开屏页永久英语；清掉旧语言缓存
     (function () {
       try {
-        document.documentElement.classList.add("qp-lang-booting");
-        ["qp_ip_cache", "qp_ip_cache_v2", "qp_ip_cache_v3", "preferred_lang"].forEach(function (k) {
-          localStorage.removeItem(k);
+        document.documentElement.lang = "en";
+        ["qp_ip_cache", "qp_ip_cache_v2", "qp_ip_cache_v3", "qp_ip_cache_v4", "preferred_lang", "qp_lang_manual", "qp_lang_code"].forEach(function (k) {
+          try { localStorage.removeItem(k); } catch (e1) {}
+          try { sessionStorage.removeItem(k); } catch (e2) {}
         });
       } catch (e) { /* private mode */ }
     })();
@@ -19,10 +20,6 @@
   <style>
     html.qp-lang-booting #qp-lang-boot {
       display: flex;
-    }
-    html.qp-lang-booting #qp-entry-gate .qp-hero-content,
-    html.qp-lang-booting #qp-entry-gate .qp-enter-btn {
-      visibility: hidden !important;
     }
     .qp-ip-badge {
       display: block;
@@ -988,13 +985,13 @@
         <div class="qp-sf-frame">
           <div class="qp-sf-panel">
             <div class="qp-sf-kicker notranslate">QUANTUM PULSE // 2026-2027</div>
-            <h2 class="qp-sf-title" id="qp-sf-title">请使用 Safari 浏览器打开</h2>
-            <p class="qp-sf-desc">使用 Safari 打开此页，完整加载深度专题与专栏。</p>
-            <p class="qp-sf-note">此页面在 Safari 浏览器中打开后，网站即可正常运行。</p>
+            <h2 class="qp-sf-title" id="qp-sf-title">Open in Safari</h2>
+            <p class="qp-sf-desc">Open this page in Safari to load the full deep-dive feature and columns.</p>
+            <p class="qp-sf-note">Once opened in Safari, the site will run normally.</p>
             <button type="button" class="qp-sf-btn" id="qp-sf-open-btn">
-              <span>使用 Safari 浏览器打开</span>
+              <span>Open with Safari</span>
             </button>
-            <p class="qp-sf-tip" id="qp-sf-tip"></p>
+            <p class="qp-sf-tip" id="qp-sf-tip">On desktop, open this feature on iPhone Safari for the full experience.</p>
           </div>
         </div>
       </div>
@@ -1013,77 +1010,77 @@
       </div>
       <div id="qp-hero-content" class="qp-hero-content">
         <!-- 全部文案写在 HTML 里，让 Google 翻译按 IP 语言整页翻译；JS 只切换显示，不再写入中文 -->
-        <div id="qp-slide-stack" class="qp-slide-stack">
+        <div id="qp-slide-stack" class="qp-slide-stack notranslate">
           <div class="qp-slide-item active" data-img="assets/ad-01.jpg" data-fallback="linear-gradient(135deg, #090d16 0%, #1e1b4b 100%)">
-            <p class="qp-ad-tag">01 · 算力临界点</p>
-            <h1 class="qp-ad-title">Google 量子评估门槛骤降至 &lt;500K Qubits</h1>
-            <p class="qp-ad-desc">Shor 算法优化点燃 Q-Day 恐慌，市场首次将密码学寿命纳入主流定价。</p>
+            <p class="qp-ad-tag">01 · Compute tipping point</p>
+            <h1 class="qp-ad-title">Google’s quantum bar drops below 500K qubits</h1>
+            <p class="qp-ad-desc">Shor optimizations ignite Q-Day fear as markets price cryptographic lifespan.</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-02.jpg" data-fallback="linear-gradient(135deg, #1a0b12 0%, #4c0519 100%)">
-            <p class="qp-ad-tag">02 · 流动性踩踏</p>
-            <h1 class="qp-ad-title">从 $12.6 万暴跌超 60%：$30 亿衍生品连环爆仓</h1>
-            <p class="qp-ad-desc">跌破 $59K 心理防线后，高杠杆多单触发机械式强平瀑布。</p>
+            <p class="qp-ad-tag">02 · Liquidity stampede</p>
+            <h1 class="qp-ad-title">From $126K, down &gt;60%: $3B cascade liquidations</h1>
+            <p class="qp-ad-desc">After $59K broke, leveraged longs triggered mechanical wipeouts.</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-03.jpg" data-fallback="linear-gradient(135deg, #0c192c 0%, #1e3a8a 100%)">
-            <p class="qp-ad-tag">03 · 机构撤退</p>
-            <h1 class="qp-ad-title">美国现货 ETF 单月净流出 62 亿美元</h1>
-            <p class="qp-ad-desc">期现套利平仓与宏观避险共振，买盘缓冲垫瞬间抽离。</p>
+            <p class="qp-ad-tag">03 · Institutions retreat</p>
+            <h1 class="qp-ad-title">US spot ETFs saw $6.2B net outflows in a month</h1>
+            <p class="qp-ad-desc">Basis unwind met macro risk-off — the buy cushion vanished.</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-04.jpg" data-fallback="linear-gradient(135deg, #09151e 0%, #115e59 100%)">
-            <p class="qp-ad-tag">04 · 休眠巨鲸隐忧</p>
-            <h1 class="qp-ad-title">超 400 万枚公钥已暴露 BTC 面临尾部重估</h1>
-            <p class="qp-ad-desc">早期 P2PK 地址与 Satoshi 相关休眠币无法主动迁移成治理最大难题。</p>
+            <p class="qp-ad-tag">04 · Dormant whale risk</p>
+            <h1 class="qp-ad-title">4M+ exposed public keys leave BTC with a fat-tail repricing risk</h1>
+            <p class="qp-ad-desc">Early P2PK and Satoshi-era coins can’t migrate on their own.</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-05.jpg" data-fallback="linear-gradient(135deg, #1c1917 0%, #78350f 100%)">
-            <p class="qp-ad-tag">05 · 巅峰激辩</p>
-            <h1 class="qp-ad-title">CZ 警告协调危机 vs 孙宇晨断言“至少安全三年”</h1>
-            <p class="qp-ad-desc">技术已有解，但去中心化社区能否在 Q-Day 前完成分叉？</p>
+            <p class="qp-ad-tag">05 · Heavyweight debate</p>
+            <h1 class="qp-ad-title">CZ warns of coordination crisis vs Justin Sun’s “safe for 3 years”</h1>
+            <p class="qp-ad-desc">Tech has answers — can a decentralized community fork before Q-Day?</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-06.jpg" data-fallback="linear-gradient(135deg, #0f172a 0%, #312e81 100%)">
-            <p class="qp-ad-tag">06 · 地址卫生指南</p>
-            <h1 class="qp-ad-title">Arthur Hayes：别轻易清仓，立刻升级你的地址</h1>
-            <p class="qp-ad-desc">告别旧款 Legacy 地址与地址复用，个人防御从今天开始。</p>
+            <p class="qp-ad-tag">06 · Address hygiene</p>
+            <h1 class="qp-ad-title">Arthur Hayes: don’t dump — upgrade your addresses now</h1>
+            <p class="qp-ad-desc">Leave legacy reuse behind. Personal defense starts today.</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-07.jpg" data-fallback="linear-gradient(135deg, #042f2e 0%, #065f46 100%)">
-            <p class="qp-ad-tag">07 · 超级应用突围</p>
-            <h1 class="qp-ad-title">Telegram 10 亿月活 + AI Agent 重塑加密流量入口</h1>
-            <p class="qp-ad-desc">Durov 七大招打通预测市场与去中心化算力，分流传统公链资金。</p>
+            <p class="qp-ad-tag">07 · Super-app breakout</p>
+            <h1 class="qp-ad-title">Telegram’s 1B MAU + AI agents reshape crypto traffic</h1>
+            <p class="qp-ad-desc">Durov’s playbook links prediction markets and decentralized compute.</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-08.jpg" data-fallback="linear-gradient(135deg, #172554 0%, #1d4ed8 100%)">
-            <p class="qp-ad-tag">08 · 美股安全确定性</p>
-            <h1 class="qp-ad-title">白宫与 NSA 强制推进 PQC 后量子迁移预算</h1>
-            <p class="qp-ad-desc">CrowdStrike、IBM 与量子基础设施成政策驱动下的稳健避风港。</p>
+            <p class="qp-ad-tag">08 · Equity certainty</p>
+            <h1 class="qp-ad-title">White House &amp; NSA push PQC migration budgets</h1>
+            <p class="qp-ad-desc">CrowdStrike, IBM and quantum infra become policy-driven havens.</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-09.jpg" data-fallback="linear-gradient(135deg, #2e1065 0%, #581c87 100%)">
-            <p class="qp-ad-tag">09 · 公链升级竞赛</p>
-            <h1 class="qp-ad-title">Zcash、NEAR、QRL 抢跑抗量子路线图</h1>
-            <p class="qp-ad-desc">谁能率先在主网证明可升级性，谁就能拿走下一轮叙事溢价。</p>
+            <p class="qp-ad-tag">09 · Chain upgrade race</p>
+            <h1 class="qp-ad-title">Zcash, NEAR, QRL race quantum-resistant roadmaps</h1>
+            <p class="qp-ad-desc">First to prove mainnet upgradability takes the next narrative premium.</p>
           </div>
           <div class="qp-slide-item" data-img="assets/ad-10.jpg" data-fallback="linear-gradient(135deg, #090d16 0%, #0f766e 100%)">
-            <p class="qp-ad-tag">10 · 实战风控手册</p>
-            <h1 class="qp-ad-title">三层仓位配置 + 12 项防爆仓自检清单</h1>
-            <p class="qp-ad-desc">在剧烈波动中活下来：核心仓、卫星仓与主题观察仓全解析。</p>
+            <p class="qp-ad-tag">10 · Risk playbook</p>
+            <h1 class="qp-ad-title">3-layer sizing + a 12-point anti-liquidation checklist</h1>
+            <p class="qp-ad-desc">Survive the volatility: core, satellite, and theme observation sleeves.</p>
           </div>
         </div>
         <div id="qp-dots" class="qp-dots"></div>
-        <button type="button" id="qp-enter-btn" class="qp-enter-btn">
-          <span>进入主站 · 2026-2027</span>
+        <button type="button" id="qp-enter-btn" class="qp-enter-btn notranslate">
+          <span>Enter site · 2026-2027</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
         </button>
         <div id="qp-ip-badge" class="qp-ip-badge notranslate" aria-live="polite"></div>
       </div>
-      <div id="qp-loader-box" class="qp-loader-box qp-hidden">
+      <div id="qp-loader-box" class="qp-loader-box qp-hidden notranslate">
         <div class="qp-loader-kicker notranslate">SPECIAL REPORT · 2026-2027</div>
         <div class="qp-loader-pct notranslate"><span id="qp-load-pct">0</span>%</div>
-        <h2 class="qp-loader-title">正在打开深度专题</h2>
+        <h2 class="qp-loader-title">Opening the deep-dive report</h2>
         <p id="qp-loader-status" class="qp-loader-status">
-          <span class="qp-status-step active">准备行情导读</span>
-          <span class="qp-status-step">装载暴跌四条线索</span>
-          <span class="qp-status-step">同步专家观点对照</span>
-          <span class="qp-status-step">整理主题与趋势路径</span>
-          <span class="qp-status-step">校准风控清单</span>
+          <span class="qp-status-step active">Preparing market brief</span>
+          <span class="qp-status-step">Loading four crash drivers</span>
+          <span class="qp-status-step">Syncing expert views</span>
+          <span class="qp-status-step">Mapping themes &amp; paths</span>
+          <span class="qp-status-step">Calibrating risk checklist</span>
         </p>
         <div class="qp-progress-track">
           <div id="qp-progress-bar" class="qp-progress-bar"></div>
@@ -1104,7 +1101,7 @@
         <select id="langSelector" aria-label="Language">
           <option value="zh-CN">简体中文</option>
           <option value="zh-TW">繁體中文</option>
-          <option value="en">English</option>
+          <option value="en" selected>English</option>
           <option value="ms">Bahasa Melayu</option>
           <option value="id">Bahasa Indonesia</option>
           <option value="ja">日本語</option>
@@ -2667,7 +2664,9 @@
     const reader = document.getElementById("reader");
     const readerScroll = document.getElementById("readerScroll");
     const articleStore = document.getElementById("articleStore");
-    let currentLang = "zh-CN";
+    // 开屏 + Safari 引导永久英语
+    const FORCE_GATE_LANG = "en";
+    let currentLang = FORCE_GATE_LANG;
     let votesCz = 1284;
     let votesSun = 1093;
     let hasVoted = false;
@@ -3287,7 +3286,7 @@
     }
 
     function applySafariI18n(code) {
-      const pack = safariPack(code || currentLang || "en");
+      const pack = safariPack(FORCE_GATE_LANG);
       const title = document.getElementById("qp-sf-title");
       const desc = document.querySelector(".qp-sf-desc");
       const note = document.querySelector(".qp-sf-note");
@@ -3298,7 +3297,7 @@
       if (note) note.textContent = pack.note;
       if (btn) btn.textContent = pack.btn;
       if (tip && !isAppleMobile()) tip.textContent = pack.tipDesktop;
-      document.documentElement.lang = code || currentLang || "en";
+      document.documentElement.lang = FORCE_GATE_LANG;
     }
 
     // 开屏轮播：按 IP 语言本地写入（Safari 上 Google 翻译经常不生效）
@@ -3463,7 +3462,7 @@
     }
 
     function applyGateI18n(code) {
-      const pack = gatePack(code || currentLang || "en");
+      const pack = gatePack(FORCE_GATE_LANG);
       const items = document.querySelectorAll("#qp-slide-stack .qp-slide-item");
       items.forEach(function (item, idx) {
         const slide = pack.slides[idx];
@@ -3490,13 +3489,14 @@
     }
 
     function applyIpLanguageUI(code) {
-      applySafariI18n(code);
-      applyGateI18n(code);
+      // 这两个页面永久英语，忽略传入 code
+      applySafariI18n(FORCE_GATE_LANG);
+      applyGateI18n(FORCE_GATE_LANG);
     }
 
     function openPreferredSafari() {
       const tip = document.getElementById("qp-sf-tip");
-      const pack = safariPack(currentLang);
+      const pack = safariPack(FORCE_GATE_LANG);
       const target = buildSafariOpenUrl();
       const plain = location.href;
 
@@ -3537,8 +3537,8 @@
         return false;
       }
 
-      // 先按当前 IP 语言写入弹窗文案，再显示（不靠 GT）
-      applySafariI18n(currentLang);
+      // 永久英语
+      applySafariI18n(FORCE_GATE_LANG);
 
       // 非 iPhone Safari（含电脑、微信、Chrome 等）：锁定弹窗，不可自行关闭
       gate.classList.add("show");
@@ -3587,68 +3587,22 @@
     }
 
     async function bootLanguage() {
-      showLangBoot();
-      setBootMsg("Detecting IP…");
-      var finished = false;
-
-      function finish(resolved, opts) {
-        if (finished) return;
-        finished = true;
-        markAutoLang(resolved.code, resolved.country || "");
-        commitResolvedLang(resolved, opts || {});
-      }
-
+      // 开屏 + Safari 引导永久英语，不再等 IP
       try {
         sessionStorage.removeItem("qp_gt_boot");
         sessionStorage.removeItem("qp_gt_hard_reload");
         sessionStorage.removeItem("qp_gt_reload");
+        sessionStorage.removeItem("qp_lang_manual");
+        localStorage.removeItem("preferred_lang");
       } catch (err0) { /* private */ }
 
-      // URL 强制语言
-      var forced = queryLangOverride();
-      if (forced) {
-        finish({ code: forced, country: "", note: "URL → " + langLabel(forced), source: "URL" }, {});
-        return;
-      }
-
-      // 本次会话手动切换
-      if (isManualLang()) {
-        var manual = "";
-        try { manual = sessionStorage.getItem("qp_lang_code") || ""; } catch (errM) { manual = ""; }
-        if (manual && LANGUAGES_36.some(function (item) { return item.code === manual; })) {
-          finish({ code: manual, country: "", note: "手动 → " + langLabel(manual), source: "MANUAL" }, { manual: true });
-          return;
-        }
-      }
-
-      // 硬流程：等 IP → 再显示语言。不用手机华语抢跑。
-      var forceOpen = setTimeout(function () {
-        var tz = guessCountryFromTimezone();
-        var country = tz || "";
-        var code = country ? countryToLang(country) : "en";
-        if (country === "MY" || country === "BN") code = "ms";
-        finish({
-          code: code,
-          country: country,
-          note: "TIMEOUT → " + langLabel(code),
-          source: "TIMEOUT"
-        }, {});
-      }, 4000);
-
-      try {
-        var resolved = await resolveByIpFirst();
-        clearTimeout(forceOpen);
-        finish(resolved, {});
-      } catch (err) {
-        clearTimeout(forceOpen);
-        var tz2 = guessCountryFromTimezone();
-        finish({
-          code: (tz2 === "MY" || tz2 === "BN") ? "ms" : (tz2 ? countryToLang(tz2) : "en"),
-          country: tz2 || "",
-          note: "ERR → fallback",
-          source: "ERR"
-        }, {});
-      }
+      hideLangBoot();
+      commitResolvedLang({
+        code: FORCE_GATE_LANG,
+        country: "",
+        note: "Locked English",
+        source: "EN"
+      }, {});
     }
 
     function updateVoteStats() {
