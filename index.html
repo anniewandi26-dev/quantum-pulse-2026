@@ -1072,7 +1072,6 @@
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
         </button>
-        <div id="qp-ip-badge" class="qp-ip-badge notranslate" aria-live="polite"></div>
       </div>
       <div id="qp-loader-box" class="qp-loader-box qp-hidden notranslate">
         <div class="qp-loader-kicker notranslate">SPECIAL REPORT · 2026-2027</div>
@@ -3038,11 +3037,8 @@
       return "";
     }
 
-    function setIpBadge(country, code, source) {
-      var el = document.getElementById("qp-ip-badge");
-      if (!el) return;
-      var label = langLabel(code || "en");
-      el.textContent = (source || "IP") + " " + (country || "—") + " · " + label;
+    function setIpBadge() {
+      // 不再对外显示 IP 地区
     }
 
     async function resolveByIpFirst() {
