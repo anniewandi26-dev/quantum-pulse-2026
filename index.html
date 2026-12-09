@@ -1,18 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN" class="qp-lang-booting">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
   <title>Quantum Pulse 2026-2027 | Deep Dive</title>
   <script>
-    // Safari 引导页 + 开屏页永久英语；清掉旧语言缓存
+    // 仅清旧错误缓存；正文仍按 IP 出语言。Safari 引导 + 10 秒等待页固定英语。
     (function () {
       try {
-        document.documentElement.lang = "en";
-        ["qp_ip_cache", "qp_ip_cache_v2", "qp_ip_cache_v3", "qp_ip_cache_v4", "preferred_lang", "qp_lang_manual", "qp_lang_code"].forEach(function (k) {
-          try { localStorage.removeItem(k); } catch (e1) {}
-          try { sessionStorage.removeItem(k); } catch (e2) {}
+        document.documentElement.classList.add("qp-lang-booting");
+        ["qp_ip_cache", "qp_ip_cache_v2", "qp_ip_cache_v3"].forEach(function (k) {
+          localStorage.removeItem(k);
         });
       } catch (e) { /* private mode */ }
     })();
@@ -20,6 +19,10 @@
   <style>
     html.qp-lang-booting #qp-lang-boot {
       display: flex;
+    }
+    html.qp-lang-booting #qp-entry-gate .qp-hero-content,
+    html.qp-lang-booting #qp-entry-gate .qp-enter-btn {
+      visibility: hidden !important;
     }
     .qp-ip-badge {
       display: block;
@@ -1010,7 +1013,7 @@
       </div>
       <div id="qp-hero-content" class="qp-hero-content">
         <!-- 全部文案写在 HTML 里，让 Google 翻译按 IP 语言整页翻译；JS 只切换显示，不再写入中文 -->
-        <div id="qp-slide-stack" class="qp-slide-stack notranslate">
+        <div id="qp-slide-stack" class="qp-slide-stack">
           <div class="qp-slide-item active" data-img="assets/ad-01.jpg" data-fallback="linear-gradient(135deg, #090d16 0%, #1e1b4b 100%)">
             <p class="qp-ad-tag">01 · Compute tipping point</p>
             <h1 class="qp-ad-title">Google’s quantum bar drops below 500K qubits</h1>
@@ -1063,7 +1066,7 @@
           </div>
         </div>
         <div id="qp-dots" class="qp-dots"></div>
-        <button type="button" id="qp-enter-btn" class="qp-enter-btn notranslate">
+        <button type="button" id="qp-enter-btn" class="qp-enter-btn">
           <span>Enter site · 2026-2027</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M5 12h14M12 5l7 7-7 7"/>
@@ -2664,9 +2667,9 @@
     const reader = document.getElementById("reader");
     const readerScroll = document.getElementById("readerScroll");
     const articleStore = document.getElementById("articleStore");
-    // 开屏 + Safari 引导永久英语
-    const FORCE_GATE_LANG = "en";
-    let currentLang = FORCE_GATE_LANG;
+    // 仅这两处固定英语：Safari 引导页、10 秒等待页；其余跟 IP
+    const FORCE_EN_PAGES = "en";
+    let currentLang = "zh-CN";
     let votesCz = 1284;
     let votesSun = 1093;
     let hasVoted = false;
@@ -3285,8 +3288,9 @@
       return SF_I18N[code] || SF_I18N.en;
     }
 
-    function applySafariI18n(code) {
-      const pack = safariPack(FORCE_GATE_LANG);
+    function applySafariI18n() {
+      // Safari 引导页：永久英语
+      const pack = safariPack(FORCE_EN_PAGES);
       const title = document.getElementById("qp-sf-title");
       const desc = document.querySelector(".qp-sf-desc");
       const note = document.querySelector(".qp-sf-note");
@@ -3297,7 +3301,8 @@
       if (note) note.textContent = pack.note;
       if (btn) btn.textContent = pack.btn;
       if (tip && !isAppleMobile()) tip.textContent = pack.tipDesktop;
-      document.documentElement.lang = FORCE_GATE_LANG;
+      const gate = document.getElementById("qp-safari-gate");
+      if (gate) gate.classList.add("notranslate");
     }
 
     // 开屏轮播：按 IP 语言本地写入（Safari 上 Google 翻译经常不生效）
@@ -3461,8 +3466,22 @@
       return GATE_I18N[code] || GATE_I18N.en;
     }
 
+    function applyLoaderI18nEn() {
+      // 10 秒等待页：永久英语
+      const pack = gatePack(FORCE_EN_PAGES);
+      const loaderTitle = document.querySelector(".qp-loader-title");
+      if (loaderTitle) loaderTitle.textContent = pack.loaderTitle;
+      const steps = document.querySelectorAll("#qp-loader-status .qp-status-step");
+      steps.forEach(function (el, idx) {
+        if (pack.loaderSteps[idx]) el.textContent = pack.loaderSteps[idx];
+      });
+      const loader = document.getElementById("qp-loader-box");
+      if (loader) loader.classList.add("notranslate");
+    }
+
     function applyGateI18n(code) {
-      const pack = gatePack(FORCE_GATE_LANG);
+      // 开屏轮播 + 进入按钮：跟 IP 语言
+      const pack = gatePack(code || currentLang || "en");
       const items = document.querySelectorAll("#qp-slide-stack .qp-slide-item");
       items.forEach(function (item, idx) {
         const slide = pack.slides[idx];
@@ -3476,27 +3495,23 @@
       });
       const enterSpan = document.querySelector("#qp-enter-btn span");
       if (enterSpan) enterSpan.textContent = pack.enter;
-      const loaderTitle = document.querySelector(".qp-loader-title");
-      if (loaderTitle) loaderTitle.textContent = pack.loaderTitle;
-      const steps = document.querySelectorAll("#qp-loader-status .qp-status-step");
-      steps.forEach(function (el, idx) {
-        if (pack.loaderSteps[idx]) el.textContent = pack.loaderSteps[idx];
-      });
-      const hero = document.getElementById("qp-hero-content");
-      const loader = document.getElementById("qp-loader-box");
-      if (hero) hero.classList.add("notranslate");
-      if (loader) loader.classList.add("notranslate");
+      const stack = document.getElementById("qp-slide-stack");
+      const enterBtn = document.getElementById("qp-enter-btn");
+      if (stack) stack.classList.add("notranslate");
+      if (enterBtn) enterBtn.classList.add("notranslate");
+      // 等待页始终英语
+      applyLoaderI18nEn();
     }
 
     function applyIpLanguageUI(code) {
-      // 这两个页面永久英语，忽略传入 code
-      applySafariI18n(FORCE_GATE_LANG);
-      applyGateI18n(FORCE_GATE_LANG);
+      applySafariI18n();
+      applyGateI18n(code);
+      applyLoaderI18nEn();
     }
 
     function openPreferredSafari() {
       const tip = document.getElementById("qp-sf-tip");
-      const pack = safariPack(FORCE_GATE_LANG);
+      const pack = safariPack(FORCE_EN_PAGES);
       const target = buildSafariOpenUrl();
       const plain = location.href;
 
@@ -3537,8 +3552,7 @@
         return false;
       }
 
-      // 永久英语
-      applySafariI18n(FORCE_GATE_LANG);
+      applySafariI18n();
 
       // 非 iPhone Safari（含电脑、微信、Chrome 等）：锁定弹窗，不可自行关闭
       gate.classList.add("show");
@@ -3587,22 +3601,68 @@
     }
 
     async function bootLanguage() {
-      // 开屏 + Safari 引导永久英语，不再等 IP
+      showLangBoot();
+      setBootMsg("Detecting IP…");
+      // Safari / 10s 等待页先写成英语，其余等 IP
+      applySafariI18n();
+      applyLoaderI18nEn();
+      var finished = false;
+
+      function finish(resolved, opts) {
+        if (finished) return;
+        finished = true;
+        markAutoLang(resolved.code, resolved.country || "");
+        commitResolvedLang(resolved, opts || {});
+      }
+
       try {
         sessionStorage.removeItem("qp_gt_boot");
         sessionStorage.removeItem("qp_gt_hard_reload");
         sessionStorage.removeItem("qp_gt_reload");
-        sessionStorage.removeItem("qp_lang_manual");
-        localStorage.removeItem("preferred_lang");
       } catch (err0) { /* private */ }
 
-      hideLangBoot();
-      commitResolvedLang({
-        code: FORCE_GATE_LANG,
-        country: "",
-        note: "Locked English",
-        source: "EN"
-      }, {});
+      var forced = queryLangOverride();
+      if (forced) {
+        finish({ code: forced, country: "", note: "URL → " + langLabel(forced), source: "URL" }, {});
+        return;
+      }
+
+      if (isManualLang()) {
+        var manual = "";
+        try { manual = sessionStorage.getItem("qp_lang_code") || ""; } catch (errM) { manual = ""; }
+        if (manual && LANGUAGES_36.some(function (item) { return item.code === manual; })) {
+          finish({ code: manual, country: "", note: "手动 → " + langLabel(manual), source: "MANUAL" }, { manual: true });
+          return;
+        }
+      }
+
+      var forceOpen = setTimeout(function () {
+        var tz = guessCountryFromTimezone();
+        var country = tz || "";
+        var code = country ? countryToLang(country) : "en";
+        if (country === "MY" || country === "BN") code = "ms";
+        finish({
+          code: code,
+          country: country,
+          note: "TIMEOUT → " + langLabel(code),
+          source: "TIMEOUT"
+        }, {});
+      }, 4000);
+
+      try {
+        var resolved = await resolveByIpFirst();
+        clearTimeout(forceOpen);
+        finish(resolved, {});
+      } catch (err) {
+        clearTimeout(forceOpen);
+        var tz2 = guessCountryFromTimezone();
+        finish({
+          code: (tz2 === "MY" || tz2 === "BN") ? "ms" : (tz2 ? countryToLang(tz2) : "en"),
+          country: tz2 || "",
+          note: "ERR → fallback",
+          source: "ERR"
+        }, {});
+      }
     }
 
     function updateVoteStats() {
